@@ -17,15 +17,19 @@ La aplicación no solicita tu nombre, correo electrónico, número de teléfono,
 
 Al seleccionar Copiar, el texto del chiste se coloca en el portapapeles del sistema. Al seleccionar Compartir, JestBox pide al navegador o al sistema operativo que abra su panel para compartir. Tú eliges la aplicación destinataria. El sistema operativo y esa aplicación gestionan el contenido conforme a sus propias prácticas de privacidad. JestBox no recibe los datos de los destinatarios.
 
-## 4. Alojamiento y servicios de plataforma
+## 4. Notificaciones opcionales
+
+En Android, puedes activar las notificaciones opcionales de JestBox desde Ajustes y superpoderes. JestBox solo solicita el permiso de Android después de que pulses Activar notificaciones; no muestra la solicitud automáticamente. Si las activas, el SDK Push de RuStore puede utilizar un token del dispositivo para facilitar la entrega. JestBox no guarda, registra ni envía ese token a un servidor propio, y actualmente no incluye un servicio de envío en el servidor. También puedes cambiar el permiso desde los ajustes del sistema Android. La aplicación ignora los mensajes push que solo contienen datos; el SDK puede mostrar los mensajes que incluyen campos de notificación. No incluyas información sensible en las notificaciones.
+
+## 5. Alojamiento y servicios de plataforma
 
 El navegador, el sistema operativo, la tienda de aplicaciones, el alojamiento web o el proveedor de red pueden procesar información técnica necesaria para prestar, proteger u operar sus servicios. Ese tratamiento es independiente de las funciones locales de JestBox y se rige por los avisos de cada proveedor. Antes de publicar una versión para Android, deben revisarse por separado el paquete y sus componentes de plataforma.
 
-## 5. Menores, seguridad y cambios
+## 6. Menores, seguridad y cambios
 
 JestBox está pensado para todos los públicos y no crea perfiles de usuario. No publiques información sensible en los canales públicos de soporte. Si cambian las funciones o las prácticas relacionadas con los datos, actualizaremos esta política para explicar los cambios.
 
-## 6. Contacto de desarrollo y soporte
+## 7. Contacto de desarrollo y soporte
 
 - **Nombre:** Er. Tapan Jatakia (C. Eng.)
 - **Correo:** ertapanjatakia@yandex.com
@@ -33,7 +37,7 @@ JestBox está pensado para todos los públicos y no crea perfiles de usuario. No
 - **Teléfono:** [+91 9664332984](tel:+919664332984)
 - **Sitio web:** [https://linktr.ee/ertapanjatakia](https://linktr.ee/ertapanjatakia)
 
-## 7. Contacto de privacidad
+## 8. Contacto de privacidad
 
 - **Nombre:** Er. Tapan Jatakia (C. Eng.)
 - **Correo:** [cyber.litigation.advisor@gmail.com](mailto:cyber.litigation.advisor@gmail.com)
