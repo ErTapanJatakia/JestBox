@@ -52,7 +52,7 @@ function hasExpectedRuStoreRepository(gradleContent) {
   return repositoryUrls.some(match => isExpectedRuStoreRepository(match[1]));
 }
 function hasLookalikeRuStoreRepository(gradleContent) {
-  const repositoryUrls = [...gradleContent.matchAll(/maven\\s*\\{\\s*url\\s+["']([^"']+)["']\\s*\\}/g)];
+  const repositoryUrls = [...gradleContent.matchAll(/maven\s*\{\s*url\s+["']([^"']+)["']\s*\}/g)];
   return repositoryUrls.some(match => {
     try {
       const labels = new URL(match[1]).hostname.toLowerCase().split(".");
