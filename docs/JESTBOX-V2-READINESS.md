@@ -248,3 +248,25 @@ PR #129 head a657a440f70d32a2d8af59fc87869d3e9ff76492 completed **16/16 workflow
 The Review SDK's live flow has not been end-to-end tested: RuStore's official example requires the application ID and signing certificate to match the published app, while CI's debug APK is debug-signed and the release candidate is unsigned. No production signing or store submission was performed.
 
 **Integration decision:** The Review SDK implementation is technically validated and may proceed through the normal PR merge process. The public guide documents the review-flow calls, eligibility conditions and frequency limit, but not a complete provider-side technical data inventory. The privacy notice now describes the RuStore review interaction without claiming that all SDK data fields or retention details are known. Clause 4.9 is recorded as a contractual consideration; no additional consent UI has been added based solely on an undocumented assumption about SDK payloads. Six RuStore artifacts lack Maven licence metadata and embedded licence/notice files in the inspected archives; no open-source licence is asserted for them. Keep this provenance note and follow RuStore's applicable SDK terms. This limitation does not block integration. Production signing, RuStore upload, moderation submission and publication remain separately gated.
+
+
+## RuStore App Update 10.5.2 — FLEXIBLE-only implementation candidate
+
+**Implementation branch:** `feature/rustore-app-update-flexible`  
+**SDK dependency:** `ru.rustore.sdk:appupdate:10.5.2`  
+**Official versioned guide:** https://www.rustore.ru/help/en/sdk/updates/kotlin-java/10-5-2
+
+The current versioned Kotlin/Java guide identifies 10.5.2 as current and documents the direct Maven dependency. The generated Android build receives the official RuStore Maven repository and a repository-owned Java Capacitor bridge through `scripts/prepare-android-rustore-app-update.mjs`.
+
+The bridge exposes only:
+- `checkForUpdate` — checks availability and retains the one-use update-info object for a subsequent user action.
+- `startFlexibleUpdate` — starts the SDK's delayed/FLEXIBLE user-confirmed download flow only.
+- `completeFlexibleUpdate` — requests FLEXIBLE completion after the SDK has downloaded the update.
+
+No IMMEDIATE or SILENT update path is implemented. The app remains usable if RuStore is absent, outdated, unavailable, or the SDK call fails. The SDK's update-info object is treated as one-use; a fresh check is required before another start attempt. No app version metadata, package ID, signing configuration, production secrets, or release permissions are changed.
+
+The generation script validates the canonical package ID, exact trusted RuStore Maven host/path, generated MainActivity shape, dependency pin, and idempotent plugin registration. The bridge is added to debug, unsigned release-candidate, SBOM, MobSF, and protected-signing build preparation so all generated Android variants use the same source integration.
+
+**Verification boundary:** source integration and CI checks are pending PR validation. Live update behaviour cannot be confirmed by an unsigned/debug build: RuStore requires the package identity and signing certificate to match the app registered in Console, as well as a moderated app and a current/authorised RuStore client. The Console Push Projects configuration remains unresolved and may also affect App Update readiness. No production signing, upload, moderation submission, or publication is part of this implementation.
+
+The official guide documents that a downloaded FLEXIBLE update is completed through `completeUpdate(AppUpdateOptions...FLEXIBLE)`; the SDK does not require an app-controlled silent or forced update path. See https://www.rustore.ru/help/en/sdk/updates/kotlin-java/10-5-2.
