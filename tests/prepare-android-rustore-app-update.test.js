@@ -13,9 +13,9 @@ test("RuStore App Update preparation is reproducible and idempotent", async () =
     const java = join(root, "android/app/src/main/java/com/jestbox/app");
     await mkdir(java, { recursive: true });
     await writeFile(join(root, "capacitor.config.json"), JSON.stringify({ appId: "com.jestbox.app" }));
-    await writeFile(join(root, "android/build.gradle"), "allprojects {\\n repositories { google(); mavenCentral() }\\n}\\n");
-    await writeFile(join(root, "android/app/build.gradle"), "plugins { id 'com.android.application' }\\ndependencies {\\n}\\n");
-    await writeFile(join(java, "MainActivity.java"), "package com.jestbox.app;\\nimport com.getcapacitor.BridgeActivity;\\npublic class MainActivity extends BridgeActivity {\\n}\\n");
+    await writeFile(join(root, "android/build.gradle"), "allprojects {\n repositories { google(); mavenCentral() }\n}\n");
+    await writeFile(join(root, "android/app/build.gradle"), "plugins { id 'com.android.application' }\ndependencies {\n}\n");
+    await writeFile(join(java, "MainActivity.java"), "package com.jestbox.app;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {\n}\n");
     for (let i = 0; i < 2; i++) {
       const result = spawnSync(process.execPath, [script.pathname], { cwd: root, encoding: "utf8" });
       assert.equal(result.status, 0, result.stderr || result.stdout);
@@ -23,10 +23,10 @@ test("RuStore App Update preparation is reproducible and idempotent", async () =
     const gradle = await readFile(join(root, "android/app/build.gradle"), "utf8");
     const activity = await readFile(join(java, "MainActivity.java"), "utf8");
     const plugin = await readFile(join(java, "RuStoreAppUpdatePlugin.java"), "utf8");
-    assert.equal((gradle.match(/ru\\.rustore\\.sdk:appupdate:10\\.5\\.2/g) || []).length, 1);
-    assert.equal((activity.match(/registerPlugin\\(RuStoreAppUpdatePlugin\\.class\\)/g) || []).length, 1);
+    assert.equal((gradle.match(/ru\.rustore\.sdk:appupdate:10\.5\.2/g) || []).length, 1);
+    assert.equal((activity.match(/registerPlugin\(RuStoreAppUpdatePlugin\.class\)/g) || []).length, 1);
     assert.match(plugin, /AppUpdateType.FLEXIBLE/);
-    assert.doesNotMatch(plugin, /AppUpdateType\\.(IMMEDIATE|SILENT)/);
+    assert.doesNotMatch(plugin, /AppUpdateType\.(IMMEDIATE|SILENT)/);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
