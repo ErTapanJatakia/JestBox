@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const root = process.cwd();
 const config = JSON.parse(await readFile(resolve(root, "capacitor.config.json"), "utf8"));
-if (config.appId !== "com.jestbox.app") throw new Error(`Unexpected Android application ID: ${config.appId}`);
+if (config.appId !== "com.jestbox.app") throw new Error(\`Unexpected Android application ID: \${config.appId}\`);
 const parts = config.appId.split(".");
 const javaRoot = resolve(root, "android/app/src/main/java");
 const activities = [];
@@ -16,7 +16,7 @@ async function find(directory) {
   }
 }
 await find(javaRoot);
-if (activities.length !== 1) throw new Error(`Expected one MainActivity.java; found ${activities.length}`);
+if (activities.length !== 1) throw new Error(\`Expected one MainActivity.java; found \${activities.length}\`);
 const rootGradlePath = resolve(root, "android/build.gradle");
 const appGradlePath = resolve(root, "android/app/build.gradle");
 let rootGradle = await readFile(rootGradlePath, "utf8");
@@ -31,28 +31,28 @@ function trusted(url) {
       value.pathname === "/repository/maven-rustore-exposed" && !value.search && !value.hash;
   } catch { return false; }
 }
-const urls = [...rootGradle.matchAll(/maven\\s*\\{\\s*url\\s+["']([^"']+)["']\\s*\\}/g)].map(match => match[1]);
+const urls = [...rootGradle.matchAll(/maven\s*\{\s*url\s+["']([^"']+)["']\s*\}/g)].map(match => match[1]);
 if (urls.some(url => {
   try { return new URL(url).hostname.split(".").slice(0, 3).join(".") === "nexus-external.rustore.ru" && !trusted(url); }
   catch { return false; }
 })) throw new Error("Unexpected RuStore-like Maven repository URL.");
 if (!urls.some(trusted)) {
-  const marker = /(allprojects\\s*\\{\\s*repositories\\s*\\{)/;
+  const marker = /(allprojects\s*\{\s*repositories\s*\{)/;
   if (!marker.test(rootGradle)) throw new Error("Could not safely locate allprojects.repositories.");
-  rootGradle = rootGradle.replace(marker, `$1\\n        maven { url "${repository}" }`);
+  rootGradle = rootGradle.replace(marker, \`$1\n        maven { url "\${repository}" }\`);
 }
 if (!appGradle.includes("ru.rustore.sdk:appupdate:10.5.2")) {
-  const marker = /(dependencies\\s*\\{)/;
+  const marker = /(dependencies\s*\{)/;
   if (!marker.test(appGradle)) throw new Error("Could not safely locate app dependencies.");
-  appGradle = appGradle.replace(marker, '$1\\n    implementation "ru.rustore.sdk:appupdate:10.5.2"');
+  appGradle = appGradle.replace(marker, '$1\n    implementation "ru.rustore.sdk:appupdate:10.5.2"');
 }
-const packagePattern = new RegExp(`^package\\\\s+${config.appId.replaceAll(".", "\\\\.")};`, "m");
+const packagePattern = new RegExp(\`^package\\s+\${config.appId.replaceAll(".", "\\.")};\`, "m");
 if (!packagePattern.test(activity)) throw new Error("MainActivity package does not match the canonical application ID.");
 if (!activity.includes("registerPlugin(RuStoreAppUpdatePlugin.class)")) {
-  const classMarker = /public class MainActivity extends BridgeActivity\\s*\\{/;
+  const classMarker = /public class MainActivity extends BridgeActivity\s*\{/;
   if (!classMarker.test(activity)) throw new Error("Unexpected MainActivity shape; refusing plugin registration.");
-  if (!activity.includes("import android.os.Bundle;")) activity = activity.replace(packagePattern, match => `${match}\\n\\nimport android.os.Bundle;`);
-  activity = activity.replace(classMarker, `public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(RuStoreAppUpdatePlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }\\n`);
+  if (!activity.includes("import android.os.Bundle;")) activity = activity.replace(packagePattern, match => \`\${match}\n\nimport android.os.Bundle;\`);
+  activity = activity.replace(classMarker, \`public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(RuStoreAppUpdatePlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n\`);
 }
 const source = resolve(dirname(fileURLToPath(import.meta.url)), "../native/rustore-app-update/RuStoreAppUpdatePlugin.java");
 const targetDirectory = resolve(javaRoot, ...parts);
@@ -60,7 +60,8 @@ await mkdir(targetDirectory, { recursive: true });
 await cp(source, resolve(targetDirectory, "RuStoreAppUpdatePlugin.java"));
 await Promise.all([writeFile(rootGradlePath, rootGradle), writeFile(appGradlePath, appGradle), writeFile(activities[0], activity)]);
 if (!activity.includes("registerPlugin(RuStoreAppUpdatePlugin.class)") ||
-    !appGradle.includes("ru.rustore.sdk:appupdate:10.5.2") || !urls.some(trusted) && !rootGradle.includes(repository)) {
+    !appGradle.includes("ru.rustore.sdk:appupdate:10.5.2") ||
+    !rootGradle.includes(repository)) {
   throw new Error("RuStore App Update integration invariants failed.");
 }
 console.log("RuStore App Update 10.5.2 FLEXIBLE-only bridge prepared.");
