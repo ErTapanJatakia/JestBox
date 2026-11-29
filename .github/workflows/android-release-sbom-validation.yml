@@ -136,10 +136,10 @@ jobs:
                 sha256sum "$FILE" >> "$OUT/aar-manifests/sha256.txt"
                 unzip -p "$FILE" AndroidManifest.xml > "$OUT/aar-manifests/$SAFE.xml" || true
                 while IFS= read -r ENTRY; do
-                  LICENSE_SAFE="${SAFE}__${ENTRY//\//__}"
+                  LICENSE_SAFE="${SAFE}__${ENTRY//\\//__}"
                   mkdir -p "$OUT/aar-licenses"
                   unzip -p "$FILE" "$ENTRY" > "$OUT/aar-licenses/$LICENSE_SAFE" || true
-                done < <(unzip -Z1 "$FILE" | grep -Ei '(^|/)(LICENSE|NOTICE|COPYING)(\\.[^/]*)?
+                done < <(unzip -Z1 "$FILE" | grep -Ei 'LICENSE|NOTICE|COPYING' || true)
               fi
             done < <(find "$CACHE_ROOT" -type f \( -name '*.pom' -o -name '*.aar' \) -print0)
           fi
