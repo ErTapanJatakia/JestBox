@@ -53,3 +53,9 @@ The build includes regression tests for these transformations and fails if the g
 ## MobSF findings requiring contextual validation
 
 MobSF's external-storage and temporary-file warnings point into Capacitor's Share/WebChrome bridge. Those paths are part of user-initiated file sharing; the static report alone does not prove sensitive data is exposed. Hardening them by removing or breaking the share flow would be an unsafe false-positive fix. The application has no SMS permission, no tracker was detected, and the behaviour signatures are not proof of SMS inbox access. The hardcoded-data heuristic and generic Capacitor logging warning also require source-level validation before suppressing or modifying framework code.
+
+## RuStore Review SDK native bridge
+
+The v2 Review SDK integration is maintained as repository-owned Java source under native/rustore-review/ and applied to the generated Capacitor Android project by scripts/prepare-android-rustore-review.mjs after npx cap sync android. The script verifies the canonical application ID, generated Gradle blocks and MainActivity shape, then adds the pinned SDK dependency and registers the narrow native plugin. It fails closed if the generated template changes.
+
+Do not hand-edit the generated android/ directory. All Android build workflows must invoke the preparation script after Capacitor sync and before hardening/build. The bridge does not change package identity, version metadata, signing, or manifest permissions.
