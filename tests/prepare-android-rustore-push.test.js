@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+
+const script = new URL("../scripts/prepare-android-rustore-push.mjs", import.meta.url);
+const projectId = "NzXZQN6scIGdWBTfSl6nyzbC62vjxFhS";
+
+async function fixture() {
+  const root = await mkdtemp(join(tmpdir(), "jestbox-rustore-push-"));
+  const java = join(root, "android/app/src/main/java/com/jestbox/app");
+  await mkdir(java, { recursive: true });
+  await writeFile(join(root, "capacitor.config.json"), JSON.stringify({ appId: "com.jestbox.app" }));
+  await writeFile(join(root, "android/build.gradle"), "allprojects { repositories { google(); mavenCentral() } }\n");
+  await writeFile(join(root, "android/app/build.gradle"), "plugins { id 'com.android.application' }\ndependencies { }\n");
+  await writeFile(join(root, "android/app/src/main/AndroidManifest.xml"),
+    '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:allowBackup="false"></application></manifest>');
+  await writeFile(join(java, "MainActivity.java"),
+    "package com.jestbox.app;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {\n}\n");
+  return { root, java };
+}
+
+test("RuStore Push preparation is idempotent and adds SDK, service, project ID and opt-in bridge", async () => {
+  const { root, java } = await fixture();
+  try {
+    for (let i = 0; i < 2; i++) {
+      const result = spawnSync(process.execPath, [script.pathname], { cwd: root, encoding: "utf8" });
+      assert.equal(result.status, 0, result.stderr || result.stdout);
+    }
+    const gradle = await readFile(join(root, "android/app/build.gradle"), "utf8");
+    const manifest = await readFile(join(root, "android/app/src/main/AndroidManifest.xml"), "utf8");
+    const activity = await readFile(join(java, "MainActivity.java"), "utf8");
+    const service = await readFile(join(java, "JestBoxPushMessagingService.java"), "utf8");
+    const plugin = await readFile(join(java, "RuStorePushPlugin.java"), "utf8");
+    assert.equal((gradle.match(/ru\.rustore\.sdk:pushclient:7\.6\.1/g) || []).length, 1);
+    assert.equal((manifest.match(/ru\.rustore\.sdk\.pushclient\.project_id/g) || []).length, 1);
+    assert.equal((manifest.match(/JestBoxPushMessagingService/g) || []).length, 1);
+    assert.ok(manifest.includes(projectId));
+    assert.ok(manifest.includes("android.permission.POST_NOTIFICATIONS"));
+    assert.equal((activity.match(/registerPlugin\(RuStorePushPlugin.class\)/g) || []).length, 1);
+    assert.match(plugin, /requestNotificationPermission/);
+    assert.match(plugin, /requestPermissionForAlias/);
+    assert.doesNotMatch(service, /Log\.|SharedPreferences|putString/);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test("RuStore Push preparation rejects a non-canonical package identity", async () => {
+  const root = await mkdtemp(join(tmpdir(), "jestbox-rustore-push-id-"));
+  try {
+    await writeFile(join(root, "capacitor.config.json"), JSON.stringify({ appId: "com.example.other" }));
+    const result = spawnSync(process.execPath, [script.pathname], { cwd: root, encoding: "utf8" });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Unexpected Android application ID/);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
