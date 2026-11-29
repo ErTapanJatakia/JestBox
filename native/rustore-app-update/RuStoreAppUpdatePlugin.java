@@ -9,7 +9,6 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import ru.rustore.sdk.appupdate.manager.RuStoreAppUpdateManager;
-import ru.rustore.sdk.appupdate.manager.RuStoreAppUpdateManagerFactory;
 import ru.rustore.sdk.appupdate.model.AppUpdateInfo;
 import ru.rustore.sdk.appupdate.model.AppUpdateOptions;
 import ru.rustore.sdk.appupdate.model.AppUpdateType;
@@ -23,7 +22,7 @@ public final class RuStoreAppUpdatePlugin extends Plugin {
 
     private RuStoreAppUpdateManager manager() {
         if (manager == null) {
-            manager = RuStoreAppUpdateManagerFactory.INSTANCE.create(getActivity());
+            manager = RuStoreAppUpdateManagerFactory.create(getActivity());
         }
         return manager;
     }
@@ -59,7 +58,7 @@ public final class RuStoreAppUpdatePlugin extends Plugin {
             return;
         }
         try {
-            manager().startUpdateFlow(info, new AppUpdateOptions.Builder().build())
+            manager().startUpdateFlow(info, new AppUpdateOptions.Builder().appUpdateType(AppUpdateType.FLEXIBLE).build())
                 .addOnSuccessListener(resultCode ->
                     call.resolve(new JSObject()
                         .put("started", resultCode == Activity.RESULT_OK)
