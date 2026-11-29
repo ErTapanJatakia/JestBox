@@ -112,6 +112,50 @@ jobs:
             --version-name "$("$APKANALYZER" manifest version-name "$APK")" \
             --version-code "$("$APKANALYZER" manifest version-code "$APK")"
 
+      - name: Collect RuStore SDK dependency and manifest provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="android-sdk-provenance"
+          mkdir -p "$OUT/aar-manifests" "$OUT/poms" "$OUT/merged-manifests"
+          (
+            cd android
+            ./gradlew --no-daemon --max-workers=2 :app:dependencies --configuration releaseRuntimeClasspath
+          ) > "$OUT/release-runtime-dependencies.txt"
+          CACHE_ROOT="${GRADLE_USER_HOME:-$HOME/.gradle}/caches/modules-2/files-2.1/ru.rustore.sdk"
+          if [[ -d "$CACHE_ROOT" ]]; then
+            while IFS= read -r -d '' FILE; do
+              REL="${FILE#"$CACHE_ROOT"/}"
+              SAFE="${REL//\//__}"
+              if [[ "$FILE" == *.pom ]]; then
+                cp "$FILE" "$OUT/poms/$SAFE"
+              elif [[ "$FILE" == *.aar ]]; then
+                printf '%s\n' "$REL" >> "$OUT/aar-manifests/index.txt"
+                sha256sum "$FILE" >> "$OUT/aar-manifests/sha256.txt"
+                unzip -p "$FILE" AndroidManifest.xml > "$OUT/aar-manifests/$SAFE.xml" || true
+              fi
+            done < <(find "$CACHE_ROOT" -type f \( -name '*.pom' -o -name '*.aar' \) -print0)
+          fi
+          find android/app/build -type f -name AndroidManifest.xml -print0 |
+            while IFS= read -r -d '' FILE; do
+              REL="${FILE#android/app/build/}"
+              SAFE="${REL//\//__}"
+              cp "$FILE" "$OUT/merged-manifests/$SAFE"
+              printf '%s\n' "$REL" >> "$OUT/merged-manifests/index.txt"
+            done
+          if [[ -f android/app/build/outputs/logs/manifest-merger-release-report.txt ]]; then
+            cp android/app/build/outputs/logs/manifest-merger-release-report.txt "$OUT/manifest-merger-release-report.txt"
+          fi
+          find "$OUT" -type f -maxdepth 4 -print | sort
+
+      - name: Upload RuStore SDK provenance evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jestbox-rustore-sdk-provenance
+          path: android-sdk-provenance/
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Upload unsigned release SBOM validation evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
