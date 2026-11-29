@@ -5,7 +5,7 @@
 
 ## 1. En pocas palabras
 
-JestBox es una aplicación de chistes que funciona sin conexión. Las funciones principales utilizan archivos incluidos en la aplicación y no requieren una cuenta. JestBox no implementa publicidad propia ni un servicio general de analítica. El candidato Android v2 incluye el SDK de terceros RuStore Reviews & Ratings y módulos transitivos llamados Analytics y Metrics. Tras varios cambios deliberados de chiste, la aplicación puede solicitar a RuStore que prepare y muestre su formulario de reseña. La guía pública de integración no describe por completo las categorías de datos técnicos, los plazos de conservación ni los lugares de tratamiento de esos módulos; estamos verificando esos detalles con RuStore. Esta versión candidata no está aprobada para publicación hasta completar esa revisión y actualizar este aviso con información verificada. Esta versión candidata tampoco incluye un paso de consentimiento explícito para cualquier tratamiento adicional de datos técnicos que pueda realizar el SDK; esto debe resolverse antes de su publicación.
+JestBox sigue funcionando sin conexión para consultar chistes. La aplicación Android incluye el SDK Reviews & Ratings de RuStore. Tras usarla repetidamente, JestBox puede comunicarse con RuStore para solicitar el formulario de reseña integrado. RuStore decide si muestra el formulario; JestBox no recibe tu puntuación ni el texto de tu reseña. La guía pública no enumera todos los datos técnicos ni los plazos de conservación de los módulos auxiliares del SDK. JestBox no envía al SDK de reseñas el texto de los chistes, el contenido del portapapeles ni el historial de preferencias locales.
 
 ## 2. Información que permanece en tu dispositivo
 
