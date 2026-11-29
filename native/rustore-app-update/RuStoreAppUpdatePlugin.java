@@ -8,6 +8,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import ru.rustore.sdk.appupdate.RuStoreAppUpdateManagerFactory;
 import ru.rustore.sdk.appupdate.manager.RuStoreAppUpdateManager;
 import ru.rustore.sdk.appupdate.model.AppUpdateInfo;
 import ru.rustore.sdk.appupdate.model.AppUpdateOptions;
