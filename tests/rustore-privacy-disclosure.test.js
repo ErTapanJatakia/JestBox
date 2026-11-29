@@ -16,7 +16,7 @@ const policyFiles = [
 test("localized privacy notices accurately describe the RuStore review flow", async () => {
   for (const path of policyFiles) {
     const policy = await readFile(path, "utf8");
-    assert.match(policy, /RuStore Reviews & Ratings|Reviews & Ratings de RuStore|SDK RuStore Reviews & Ratings|SDK de RuStore|RuStore کا Reviews & Ratings|RuStore का Reviews & Ratings/i, path);
+    assert.match(policy, /RuStore'?s? Reviews & Ratings|Reviews & Ratings de RuStore|SDK RuStore Reviews & Ratings|SDK de RuStore|RuStore کا Reviews & Ratings|RuStore का Reviews & Ratings/i, path);
     assert.match(policy, /RuStore/, path);
     assert.match(policy, /JestBox/, path);
   }
