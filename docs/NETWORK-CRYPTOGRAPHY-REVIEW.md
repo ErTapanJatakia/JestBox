@@ -24,3 +24,11 @@ Use platform-maintained cryptographic libraries and APIs. Do not invent custom c
 ## Current review boundary
 
 No independent runtime network interception or TLS penetration test is claimed by this policy. Reassess if JestBox adds remote APIs, telemetry, analytics, authentication, remote content, sync or other application-initiated network calls.
+
+## RuStore Review SDK network boundary — v2 integration
+
+The Review SDK is invoked only after sustained user engagement. The app passes no joke text, clipboard contents, locale preference, or other user-entered content to the SDK. The SDK itself communicates with RuStore to prepare and display its review flow. RuStore requires a current installed client, an authenticated RuStore user, and a published app. The SDK result does not expose the rating or review text to JestBox.
+
+The app-side implementation adds no new Android permission; the existing INTERNET permission is already present. The native bridge uses a narrow two-method API (prepare, launch), returns a no-op/failure result when the SDK cannot operate, and enforces a private on-device 24-hour request cooldown plus the documented short-lived ReviewInfo window. No telemetry endpoint or backend is introduced.
+
+**Release gate:** the public integration guide does not fully enumerate provider-side request fields, retention, or processing locations. Confirm these with current RuStore SDK terms/privacy documentation and reconcile the app privacy notice before enabling the Review flow in a public release. A successful build is not a substitute for that review.
