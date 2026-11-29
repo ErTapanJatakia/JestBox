@@ -48,7 +48,7 @@ function isExpectedRuStoreRepository(candidate) {
   }
 }
 function hasExpectedRuStoreRepository(gradleContent) {
-  const repositoryUrls = [...gradleContent.matchAll(/maven\\s*\\{\\s*url\\s+["']([^"']+)["']\\s*\\}/g)];
+  const repositoryUrls = [...gradleContent.matchAll(/maven\s*\{\s*url\s+["']([^"']+)["']\s*\}/g)];
   return repositoryUrls.some(match => isExpectedRuStoreRepository(match[1]));
 }
 if (!hasExpectedRuStoreRepository(rootGradle)) {
