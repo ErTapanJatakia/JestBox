@@ -27,6 +27,8 @@ test("app-facing privacy claims do not promise zero tracking while the SDK revie
   const html = await readFile("index.html", "utf8");
   assert.doesNotMatch(html, /No Tracking|No Data Snooping/i);
   assert.match(html, /Offline-first laughs/);
+  const localizedUi = await readFile("script.js", "utf8");
+  assert.doesNotMatch(localizedUi, /No Tracking|No Data Snooping|Sin rastreo|Без отслеживания|Без слежки|कोई निगरानी नहीं|کوئی نگرانی نہیں|کوئی ٹریکنگ نہیں/i);
   const notice = await readFile("THIRD_PARTY_NOTICES.html", "utf8");
   assert.match(notice, /pending licence verification/i);
   assert.match(notice, /Analytics 10\.5\.0/);
