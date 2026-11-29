@@ -32,3 +32,11 @@ For each new interface document purpose/owner, data categories, direction, authe
 | Date | Change |
 |---|---|
 | 2026-11-28 | Initial inventory based on current application and workflow architecture. |
+
+## RuStore Reviews & Ratings SDK — v2 integration
+
+| Interface | Trigger | Data passed by JestBox | Boundary |
+|---|---|---|---|
+| RuStore Reviews & Ratings SDK 10.5.2 | After 16 deliberate "another joke" actions in one app session; request preparation starts after action 8 | No joke text, clipboard content, preferences, or user-entered content is passed by JestBox | The SDK contacts RuStore to prepare and launch its review flow. RuStore eligibility, authentication and display behavior are provider-controlled. JestBox does not receive the rating value or review text. A local private 24-hour request cooldown is maintained on-device. |
+
+The SDK integration is limited to the Review flow. It adds no account, analytics, advertising, push, or application backend capability. The precise provider-side request payload and retention are not fully enumerated in the public integration guide; this remains a release privacy-review item. The app must not be released with the feature enabled until the privacy notice and provider data-flow review are reconciled.
