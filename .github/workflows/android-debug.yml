@@ -75,7 +75,8 @@ jobs:
         run: npx cap sync android
 
       - name: Prepare RuStore Review SDK bridge
-        run: node scripts/prepare-android-rustore-review.mjs
+        run: |
+          node scripts/prepare-android-rustore-review.mjs
           node scripts/prepare-android-rustore-app-update.mjs
       - name: Apply MobSF-driven Android security hardening after sync
         run: node scripts/prepare-android-security.mjs
