@@ -1,2 +1,12 @@
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { Share } from "@capacitor/share";
+
 window.JestBoxNativeShare = Share;
+
+if (Capacitor.isNativePlatform()) {
+  const RuStoreReview = registerPlugin("RuStoreReview");
+  window.JestBoxNativeReview = {
+    prepare: () => RuStoreReview.prepare(),
+    launch: () => RuStoreReview.launch()
+  };
+}
