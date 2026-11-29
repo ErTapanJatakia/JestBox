@@ -205,3 +205,20 @@ PR #129's unsigned release SBOM confirms six RuStore runtime modules: Review 10.
 The release manifest verifier observed ACCESS_NETWORK_STATE, INTERNET, RECEIVE_BOOT_COMPLETED, and com.jestbox.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION; components include non-exported RuStore Activity Launcher and Metrics Job Service plus AndroidX Startup. The two additional Android permissions are a real manifest change even though the repository-owned bridge script does not directly declare them. Per-AAR manifest provenance is being collected before assigning exact origin.
 
 **Release decision: BLOCKED.** The public Review SDK guide does not fully specify data categories, payload fields, triggers, retention, or processing locations for the Analytics/Metrics transitive modules. RuStore's app-publication guidance requires disclosure of user data sent through SDKs regardless of whether the recipient is the developer or a third party. Obtain vendor data-flow/licence documentation, inspect AAR manifests/POMs, update the privacy notice and store data-category declaration, and verify the final merged manifest before any v2 public release. No production signing, upload, moderation, or publication is authorized by this work.
+
+
+### Per-AAR provenance and licensing evidence — 29 November 2026
+
+The dedicated provenance artifact from Android release SBOM run 46221671973 (artifact 15294442449) contains all six resolved RuStore AAR manifests and POMs plus the Gradle manifest-merger report. The unsigned APK/SBOM binding artifact is 15293644683. It binds source merge commit 339f0d568adeac9321d7050d6c3eb2b130929ffa, package com.jestbox.app, version 1.1/code 2, unsigned APK SHA-256 b7b03f463548945d50ee495c36141e90733c62b83c9b73e92854c832aa14a4de, and SBOM SHA-256 4f762427444182fa4daf79b6c226c526a7763a94ed740e7cd142be53d94be8ce. The runtime SBOM has 80 components and 308 relationships; ten entries have no declared licence metadata, including all six RuStore modules.
+
+Manifest origin is now established:
+- metrics 10.5.2 declares ACCESS_NETWORK_STATE, RECEIVE_BOOT_COMPLETED, INTERNET, and the non-exported SendMetricsEventJobService protected by BIND_JOB_SERVICE. INTERNET was already declared by JestBox; the two additional permissions originate in metrics 10.5.2.
+- activitylauncher 10.5.2 adds non-exported RuStoreActivityLauncher.
+- analytics 10.5.0 adds a package-visibility query for ru.vk.store.provider.analytics.AnalyticsProvider.
+- review 10.5.2 adds a package-visibility query for ru.vk.store.provider.review.RemoteReviewFlowProvider.
+- core 10.5.0 adds package queries for ru.vk.store and ru.vk.store.qa plus an HTTPS browser intent query.
+- AndroidX InitializationProvider is not a RuStore component; its metadata comes from emoji2, lifecycle-process, and profileinstaller.
+
+None of the six RuStore POMs contains a Maven licenses element. The SBOM consequently reports no licence metadata for these modules. The public GitFlic sample repository states that the sample software is MIT-licensed; that licence does not establish the licence of the separately distributed Maven SDK artifacts. Do not attribute MIT (or any other licence) to the SDK without the vendor's SDK terms or written confirmation. The build provenance currently captures AAR manifests and POMs; embedded AAR licence/NOTICE files are being checked separately.
+
+The official Review SDK example also says the app ID and signing certificate must match the app published in RuStore. The CI debug APK is debug-signed and the release candidate is unsigned; no production signing was run. Therefore the SDK's live review flow has not been end-to-end tested against RuStore. Do not sign a candidate or submit it for testing without the separate release-signing authorization.
