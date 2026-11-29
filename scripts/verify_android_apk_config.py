@@ -15,7 +15,7 @@ APK_PATHS = {
     "release-signed": Path("android/app/build/outputs/apk/release/jestbox-release-signed.apk"),
     "production-signed": Path("production-signed.apk"),
 }
-ALLOWED_ORIGIN = "http://localhost"
+ALLOWED_ORIGIN = "http://localhost"  # DevSkim: ignore DS162092 because Capacitor's packaged local WebView origin is intentionally localhost-only.
 NO_INDEX = 0xFFFFFFFF
 
 class VerificationError(Exception):
