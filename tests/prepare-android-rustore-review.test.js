@@ -47,3 +47,27 @@ test("RuStore Review preparation rejects a different application identity", asyn
     await rm(root, { recursive: true, force: true });
   }
 });
+
+
+test("RuStore repository validation rejects a lookalike hostname and adds the exact trusted endpoint", async () => {
+  const root = await mkdtemp(join(tmpdir(), "jestbox-rustore-review-host-"));
+  try {
+    const java = join(root, "android/app/src/main/java/com/jestbox/app");
+    await mkdir(java, { recursive: true });
+    await writeFile(join(root, "capacitor.config.json"), JSON.stringify({ appId: "com.jestbox.app" }));
+    await writeFile(join(root, "android/build.gradle"),
+      'allprojects {\\n    repositories {\\n        maven { url "https://nexus-external.rustore.ru.attacker.invalid/repository/maven-rustore-exposed" }\\n    }\\n}\\n');
+    await writeFile(join(root, "android/app/build.gradle"),
+      "plugins { id 'com.android.application' }\\ndependencies {\\n    implementation project(':capacitor-android')\\n}\\n");
+    await writeFile(join(java, "MainActivity.java"),
+      "package com.jestbox.app;\\n\\nimport com.getcapacitor.BridgeActivity;\\n\\npublic class MainActivity extends BridgeActivity {\\n}\\n");
+
+    const result = spawnSync(process.execPath, [script.pathname], { cwd: root, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    const rootGradle = await readFile(join(root, "android/build.gradle"), "utf8");
+    assert.match(rootGradle, /https:\\/\\/nexus-external\\.rustore\\.ru\\/repository\\/maven-rustore-exposed/);
+    assert.match(rootGradle, /https:\\/\\/nexus-external\\.rustore\\.ru\\.attacker\\.invalid\\/repository\\/maven-rustore-exposed/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
