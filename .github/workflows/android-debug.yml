@@ -70,6 +70,9 @@ jobs:
         run: node scripts/prepare-android-branding.mjs
       - name: Synchronize native project
         run: npx cap sync android
+
+      - name: Prepare RuStore Review SDK bridge
+        run: node scripts/prepare-android-rustore-review.mjs
       - name: Apply MobSF-driven Android security hardening after sync
         run: node scripts/prepare-android-security.mjs
       - name: Assemble debug APK
