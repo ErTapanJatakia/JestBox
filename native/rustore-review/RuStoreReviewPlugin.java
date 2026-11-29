@@ -37,7 +37,10 @@ public final class RuStoreReviewPlugin extends Plugin {
 
         // Persist the local cooldown before contacting RuStore so repeated launches
         // cannot exceed the SDK's documented once-per-day request limit.
-        if (!preferences.edit().putLong(LAST_REQUEST_AT, now).commit()) {\n            call.resolve(new JSObject().put("ready", false));\n            return;\n        }
+        if (!preferences.edit().putLong(LAST_REQUEST_AT, now).commit()) {
+            call.resolve(new JSObject().put("ready", false));
+            return;
+        }
         pendingReviewInfo = null;
 
         try {
