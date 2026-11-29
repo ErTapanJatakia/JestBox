@@ -184,3 +184,17 @@ Each integration must be delivered independently, with a minimal dependency diff
 V1 maintenance PR backlog is clear and the latest main-branch validation is green. The v2 readiness plan is now documented, but **no SDK integration has started**. The next implementation candidate is Ratings & Reviews, followed by App Update. Tracer remains behind a privacy gate; Push is deferred.
 
 Before the first SDK dependency or native bridge is added, the maintainer must be notified with the exact SDK version, dependency changes, data/permission impact, bridge design, test plan and rollback plan. This document does not bypass that notification gate.
+
+## 9. RuStore Review SDK implementation — branch validation
+
+The first implementation is being developed independently on feature/rustore-review-sdk:
+
+- Pinned dependency: ru.rustore.sdk:review:10.5.2, from the current versioned Kotlin/Java guide. The compatibility matrix is a legacy unified-version table (through 6.1.0); the current version-specific guide explicitly identifies 10.5.2 and also publishes BOM 2026.10.01. Because this change uses only Review, a direct version pin is used instead of adding an otherwise-unused BOM.
+- A repository-owned Java Capacitor bridge and fail-closed Android-generation script keep the integration reproducible without committing generated Android files.
+- The bridge exposes only prepare and launch; no broad native command surface is added.
+- The review flow is prepared after 8 deliberate "another joke" actions and can launch after 16 in the same session. It is not shown on first launch or during initial navigation. The local Android cooldown prevents another request within 24 hours.
+- No joke content, clipboard contents, user-entered text, or rating/review outcome is collected by JestBox. The public guide confirms the SDK does not return the rating value or review text.
+- The SDK's complete provider-side payload/retention/processing details and final third-party licence attribution must be verified from the resolved artifact/terms before release. Privacy notice reconciliation remains a release gate.
+- The SDK dependency is applied to generated debug, release-candidate, SBOM, MobSF and protected-signing builds through the same script. Production signing/publication behavior and version metadata are not changed by this integration.
+
+This branch is implementation work, not a release approval. Do not sign, upload, submit for moderation, or publish it until the release/privacy/licence gates are complete.
