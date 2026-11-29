@@ -49,15 +49,16 @@ if (!appGradle.includes("ru.rustore.sdk:appupdate:10.5.2")) {
 const packagePattern = new RegExp(`^package\\s+${config.appId.replaceAll(".", "\\.")};`, "m");
 if (!packagePattern.test(activity)) throw new Error("MainActivity package does not match the canonical application ID.");
 if (!activity.includes("registerPlugin(RuStoreAppUpdatePlugin.class)")) {
-  const classMarker = /public class MainActivity extends BridgeActivity\\s*\\{/;
+  const classMarker = /public class MainActivity extends BridgeActivity\s*\{/;
   if (!classMarker.test(activity)) throw new Error("Unexpected MainActivity shape; refusing plugin registration.");
-  const onCreateMarker = /public void onCreate\\(Bundle savedInstanceState\\)\\s*\\{/;
+  const onCreateMarker = /public void onCreate\(Bundle savedInstanceState\)\s*\{/;
   if (onCreateMarker.test(activity)) {
-    activity = activity.replace(onCreateMarker, match => `${match}\\n        registerPlugin(RuStoreAppUpdatePlugin.class);`);
+    activity = activity.replace(onCreateMarker, match => `${match}\n        registerPlugin(RuStoreAppUpdatePlugin.class);`);
   } else {
-    if (!activity.includes("import android.os.Bundle;")) activity = activity.replace(packagePattern, match => `${match}\\n\\nimport android.os.Bundle;`);
-    activity = activity.replace(classMarker, `public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(RuStoreAppUpdatePlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }\\n`);
+    if (!activity.includes("import android.os.Bundle;")) activity = activity.replace(packagePattern, match => `${match}\n\nimport android.os.Bundle;`);
+    activity = activity.replace(classMarker, `public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(RuStoreAppUpdatePlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n`);
   }
+}
 }
 const source = resolve(dirname(fileURLToPath(import.meta.url)), "../native/rustore-app-update/RuStoreAppUpdatePlugin.java");
 const targetDirectory = resolve(javaRoot, ...parts);
