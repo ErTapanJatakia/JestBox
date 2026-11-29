@@ -53,6 +53,7 @@ jobs:
           npx cap add android
           node scripts/prepare-android-branding.mjs
           npx cap sync android
+          node scripts/prepare-android-rustore-review.mjs
           node scripts/prepare-android-security.mjs
           cd android
           for attempt in 1 2 3; do
