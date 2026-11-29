@@ -15,7 +15,7 @@ const manifest = `<?xml version="1.0" encoding="utf-8"?>
 </manifest>`;
 const variables = `ext {\n    minSdkVersion = 24\n    compileSdkVersion = 36\n    targetSdkVersion = 36\n}\n`;
 const cordova = `<?xml version="1.0" encoding="utf-8"?>
-<widget><access origin="*" /><access origin='*' /><allow-navigation href="http://localhost/*" /></widget>`;
+<widget><access origin="*" /><access origin='*' /><allow-navigation href="http://localhost/*" /></widget>`; // DevSkim: ignore DS162092 because this fixture verifies localhost navigation is retained while wildcard access is removed.
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "jestbox-android-hardening-"));

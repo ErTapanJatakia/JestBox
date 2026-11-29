@@ -243,13 +243,14 @@ jobs:
           API_KEY="$(openssl rand -hex 32)"
           echo "::add-mask::$API_KEY"
           echo "MOBSF_API_KEY=$API_KEY" >> "$GITHUB_ENV"
-          docker run -d --name jestbox-mobsf -p 127.0.0.1:8000:8000 \
+          MOBSF_LOOPBACK_BIND="127.0.0.1:8000:8000" # DevSkim: ignore DS162092 because MobSF is bound only to this ephemeral runner loopback interface.
+          docker run -d --name jestbox-mobsf -p "$MOBSF_LOOPBACK_BIND" \
             -e MOBSF_API_KEY="$API_KEY" \
             -e MOBSF_DOMAIN_MALWARE_SCAN=0 \
             -e MOBSF_VT_ENABLED=0 \
             opensecurity/mobile-security-framework-mobsf@sha256:815bb96de3c78a22e0a0996c667c164a227239c9d8a4aba80f188d247b928954
           for _ in {1..90}; do
-            if curl --silent --fail --connect-timeout 5 --max-time 15 http://127.0.0.1:8000/ >/dev/null; then
+            if curl --silent --fail --connect-timeout 5 --max-time 15 http://127.0.0.1:8000/ >/dev/null; then # DevSkim: ignore DS162092 because this health check targets the isolated local MobSF service.
               exit 0
             fi
             sleep 5
@@ -266,7 +267,7 @@ jobs:
           test "$(sha256sum "$APK" | awk '{print $1}')" = "$APK_SHA256"
           UPLOAD="$(curl --silent --show-error --fail --connect-timeout 10 --max-time 120 \
             -H "Authorization: $MOBSF_API_KEY" \
-            -F "file=@$APK" http://127.0.0.1:8000/api/v1/upload)"
+            -F "file=@$APK" http://127.0.0.1:8000/api/v1/upload)" # DevSkim: ignore DS162092 because the APK upload is sent only to the isolated local MobSF service.
           HASH="$(printf '%s' "$UPLOAD" | jq -er '.hash')"
           FILE_NAME="$(printf '%s' "$UPLOAD" | jq -er '.file_name')"
           printf '%s\n' "$UPLOAD" > mobsf-upload.json
@@ -275,13 +276,13 @@ jobs:
             --data-urlencode "hash=$HASH" \
             --data-urlencode "file_name=$FILE_NAME" \
             --data-urlencode "scan_type=apk" \
-            http://127.0.0.1:8000/api/v1/scan > mobsf-scan-response.json
+            http://127.0.0.1:8000/api/v1/scan > mobsf-scan-response.json # DevSkim: ignore DS162092 because the scan request is sent only to the isolated local MobSF service.
 
           completed=false
           for _ in {1..60}; do
             if curl --silent --show-error --fail --connect-timeout 10 --max-time 180 -X POST \
               -H "Authorization: $MOBSF_API_KEY" --data-urlencode "hash=$HASH" \
-              http://127.0.0.1:8000/api/v1/report_json -o mobsf-report.json; then
+              http://127.0.0.1:8000/api/v1/report_json -o mobsf-report.json; then # DevSkim: ignore DS162092 because the report request is sent only to the isolated local MobSF service.
               if jq -e 'type == "object" and (has("error") | not)' mobsf-report.json >/dev/null; then
                 completed=true
                 break
