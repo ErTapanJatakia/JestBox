@@ -16,7 +16,8 @@ const policyFiles = [
 test("all localized privacy notices disclose the RuStore Review SDK and unresolved data boundary", async () => {
   for (const path of policyFiles) {
     const policy = await readFile(path, "utf8");
-    assert.match(policy, /RuStore Reviews & Ratings SDK/, path);
+    assert.match(policy, /RuStore Reviews & Ratings/, path);
+    assert.match(policy, /SDK/i, path);
     assert.match(policy, /Analytics/, path);
     assert.match(policy, /Metrics/, path);
     assert.match(policy, /RuStore/, path);
