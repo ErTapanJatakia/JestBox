@@ -1,6 +1,6 @@
 # JestBox v2 — Readiness and Integration Plan
 
-**Status:** planning only; no v2 implementation or SDK dependency has been added  
+**Status:** RuStore Review SDK 10.5.2 implementation in progress on a feature branch; not release-ready  
 **Assessment date:** 29 November 2026  
 **Published baseline:** `com.jestbox.app`, version `1.1`, versionCode `2`
 
@@ -181,9 +181,7 @@ Each integration must be delivered independently, with a minimal dependency diff
 
 ## 8. Current decision
 
-V1 maintenance PR backlog is clear and the latest main-branch validation is green. The v2 readiness plan is now documented, but **no SDK integration has started**. The next implementation candidate is Ratings & Reviews, followed by App Update. Tracer remains behind a privacy gate; Push is deferred.
-
-Before the first SDK dependency or native bridge is added, the maintainer must be notified with the exact SDK version, dependency changes, data/permission impact, bridge design, test plan and rollback plan. This document does not bypass that notification gate.
+V1 maintenance PR backlog is clear and the latest main-branch validation is green. The maintainer has been notified and authorized the first integration. RuStore Review SDK 10.5.2 is now under implementation in PR #129. App Update remains next; Tracer remains behind a privacy gate; Push is deferred. The Review integration must pass native build, SBOM, security, privacy and licence checks before merge or release.
 
 ## 9. RuStore Review SDK implementation — branch validation
 
