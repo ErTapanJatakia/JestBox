@@ -988,3 +988,8 @@ The target was a disposable Python `http.server` serving a generated static buil
 ### Assurance boundary
 
 The results are automated evidence for the exact commit and target scopes stated above. They do not establish absence of vulnerabilities, independent human review, formal penetration testing, certification, production web security, or app-store acceptance. Bearer and ZAP findings remain documented for reassessment when the affected code or deployment model changes.
+
+
+## Android application source review — 29 November 2026
+
+The [Android App Source and Post-Merge Review](docs/ANDROID-APP-SOURCE-REVIEW-2026-11-29.md) records the source-level data-flow review, local preference handling, user-initiated clipboard/share behavior, packaged manifest assessment, PR #125 post-merge evidence, ZAP scope, njsscan result, Bearer limitations, and SBOM inventory boundaries. It does not claim a clean Bearer scan, zero open Code Scanning alerts, production signing, or a human-led penetration test.

@@ -1,0 +1,112 @@
+# JestBox Android App Source and Post-Merge Review — 29 November 2026
+
+## Scope and conclusion
+
+- Repository: `ErTapanJatakia/JestBox`
+- Main commit reviewed: `3ea7fcf327e596c57ccd6ad986403a9cf174fbbf` (PR #125 merge)
+- Product: published Android application, package `com.jestbox.app`
+- Review: source, packaged-manifest, workflow and artifact evidence.
+- No production signing, APK upload, RuStore publication, deployment, or SDK integration was performed.
+
+This is a scoped engineering assessment, not an independent audit, human-led penetration test, certification, or guarantee that the app is vulnerability-free.
+
+## Post-merge verification
+
+PR #125 passed 26/26 checks before merge. Its merge commit completed 16/16 post-merge checks successfully, with zero failures.
+
+- [PR #125](https://github.com/ErTapanJatakia/JestBox/pull/125)
+- [Post-merge Android debug run #46215390853](https://github.com/ErTapanJatakia/JestBox/actions/runs/46215390853)
+- [Post-merge ZAP run #46215390864](https://github.com/ErTapanJatakia/JestBox/actions/runs/46215390864)
+- [Post-merge source SBOM run #46215390819](https://github.com/ErTapanJatakia/JestBox/actions/runs/46215390819)
+- [Post-merge njsscan run #46215390834](https://github.com/ErTapanJatakia/JestBox/actions/runs/46215390834)
+
+## Application source and privacy review
+
+### Network and data flow
+
+Reviewed entry points: `index.html`, `script.js`, `jokes.js`, `locale-detection.js`, `share-bridge.entry.js`, and `capacitor.config.json`.
+
+- The app is offline-first; joke content is bundled locally.
+- Reviewed `script.js` contains no `fetch()`, `XMLHttpRequest`, `WebSocket`, cookie access, `innerHTML`, `outerHTML`, `eval()`, `new Function()`, or `postMessage()` usage.
+- Selected locale and non-sensitive display/accessibility preferences are stored locally under `jestbox.preferences.v1`. These are preferences, not credentials or user profiles; storage is not represented as encrypted.
+- Locale detection reads browser/WebView language preferences only. It does not request location permission or access geolocation.
+- Copy and share are user-initiated. Copy writes the displayed joke to the system clipboard and does not read existing clipboard contents. Capacitor Share delegates to the operating system's share mechanism; recipient selection and subsequent processing are outside JestBox's control.
+- Reviewed app source does not implement account registration, analytics, advertising, telemetry, or external API calls. The packaged manifest assessment still shows INTERNET permission; permission presence alone is not proof of app-initiated network traffic. Reassess if remote services or SDKs are introduced.
+
+### Rendering, validation and input handling
+
+- Dynamic joke, locale, category, theme, and status content is assigned through text properties or DOM node construction in reviewed app code.
+- The legal Markdown renderer creates DOM elements, uses text nodes and `textContent`, and permits only `https`, `http`, `mailto`, and `tel` link protocols. The WCAG image path is fixed to a local asset.
+- PR #122 added hostile link-label and image-alt regression coverage. No HTML-string insertion sink was found in the reviewed renderer.
+- Local preference JSON parsing is guarded; theme and text-scale values are normalized, and locale values are checked against supported locales.
+- This standalone Android app has no server-side API authorization or tenant boundary to assess. That is not a substitute for backend review if a backend is added.
+
+### Packaged Android manifest
+
+The post-merge Android artifact includes a debug APK and an unsigned release APK. The packaged manifest assessment reports:
+
+| Property | Observed result |
+|---|---|
+| Application ID | `com.jestbox.app` |
+| Minimum SDK / target SDK | 29 / 36 |
+| Backup | `allowBackup=false` |
+| Cleartext traffic | Not enabled by target SDK default |
+| Custom network security config | Not declared |
+| Exported application components | Launcher activity only |
+| FileProvider | Not exported |
+| ProfileInstallReceiver | Not exported |
+| InitializationProvider | Not exported |
+| Declared permissions | `INTERNET` and app-specific `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` |
+| Sensitive permission review | None detected |
+| Manifest verifier | Passed |
+
+The manifest report identifies `app-release-unsigned.apk`. Debug APK signature/alignment verification does not mean the release APK is signed. No production signing occurred in this run.
+
+[Android artifact 15291573047](https://github.com/ErTapanJatakia/JestBox/actions/runs/46215390853/artifacts/15291573047) has three-day retention from 29 November 2026; download it before expiry if exact build evidence is needed.
+
+## Scanner and SBOM evidence
+
+### njsscan
+
+[Run #46215390834](https://github.com/ErTapanJatakia/JestBox/actions/runs/46215390834) produced a JSON report with no scanner errors and empty `nodejs` and `templates` finding collections. This is njsscan evidence only, not a Bearer scan.
+
+### Bearer
+
+The latest fully inspected Bearer SARIF remains PR #122 [run #46176471384](https://github.com/ErTapanJatakia/JestBox/actions/runs/46176471384), [artifact 15276270687](https://github.com/ErTapanJatakia/JestBox/actions/runs/46176471384/artifacts/15276270687). It contained four observations: two DOM-construction rule hits in `scripts/legal-markdown-renderer.mjs` and two logger rule hits in the joke-diversity and Android version preparation scripts.
+
+Source and regression evidence supports a contextual false-positive assessment for the reviewed use cases. Findings remain tracked. PR #125 was documentation-only and did not match the Bearer workflow's source-path filters; no fresh Bearer scan ran on this merge. No observation is claimed cleared, suppressed, or formally closed.
+
+### ZAP
+
+- [Run #46215390864](https://github.com/ErTapanJatakia/JestBox/actions/runs/46215390864)
+- [Artifact 15291762095](https://github.com/ErTapanJatakia/JestBox/actions/runs/46215390864/artifacts/15291762095)
+- Target: disposable local static build at `127.0.0.1:8080`, not a production website, API backend, authenticated service, or Android WebView runtime.
+
+| Report | High | Medium | Low | Informational | Total alert categories |
+|---|---:|---:|---:|---:|---:|
+| Baseline | 0 | 2 | 6 | 2 | 10 |
+| Bounded active | 0 | 2 | 6 | 3 | 11 |
+
+The two Medium categories are missing CSP and anti-clickjacking response headers. Low categories are missing COEP, COOP, CORP, Permissions Policy and X-Content-Type-Options headers, plus local server version disclosure. Informational categories include suspicious comments and cacheability; active scan additionally records User Agent Fuzzer. These are test-server observations, not Android runtime vulnerabilities. Do not change app code merely to manipulate disposable test-server headers.
+
+### SBOM
+
+- [Source SBOM run #46215390819](https://github.com/ErTapanJatakia/JestBox/actions/runs/46215390819)
+- [Source SBOM artifact 15291319266](https://github.com/ErTapanJatakia/JestBox/actions/runs/46215390819/artifacts/15291319266)
+- CycloneDX source inventory: 95 component records; SPDX source inventory: 74 package records.
+- This broad source-tree inventory is not the dependency inventory of the published/signed APK.
+- The separately generated Android release-runtime SBOM contains 72 components; four components lack declared licence metadata. Do not infer or invent missing licence values.
+
+Keep source/CI inventory and Android release-runtime inventory separate. Improve provenance and licence metadata without dropping workflow dependencies or silently changing inventory scope.
+
+## Remaining limitations and follow-up
+
+1. The GitHub connector has not exposed an authoritative Code Scanning alerts listing. Successful CodeQL jobs and “no new alerts in code changed by this pull request” messages do not establish zero open historical alerts.
+2. Bearer observations remain tracked pending a fresh scan and, where applicable, authoritative alert disposition.
+3. ZAP targets a local static test server; production server headers, backend security, authenticated flows and real-device WebView behavior are outside its scope.
+4. This source/artifact review does not replace physical-device runtime testing, TLS interception assessment, accessibility user testing, or a human-led penetration test.
+5. The published v1 remains the baseline. Do not initiate production signing, RuStore upload/publication, or SDK integration as part of this review.
+
+## V2 sequencing
+
+V2 planning follows completion of v1 maintenance and assurance reconciliation. Before implementation, review current official RuStore SDK compatibility and assess privacy, permissions, consent, data flows, and rollback behavior. The agreed order remains Review, Update, Tracer (privacy assessment first), then Push only if a genuine user-notification use case is established.
