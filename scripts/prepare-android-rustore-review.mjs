@@ -51,6 +51,22 @@ function hasExpectedRuStoreRepository(gradleContent) {
   const repositoryUrls = [...gradleContent.matchAll(/maven\s*\{\s*url\s+["']([^"']+)["']\s*\}/g)];
   return repositoryUrls.some(match => isExpectedRuStoreRepository(match[1]));
 }
+function hasLookalikeRuStoreRepository(gradleContent) {
+  const repositoryUrls = [...gradleContent.matchAll(/maven\\s*\\{\\s*url\\s+["']([^"']+)["']\\s*\\}/g)];
+  return repositoryUrls.some(match => {
+    try {
+      const labels = new URL(match[1]).hostname.toLowerCase().split(".");
+      const resemblesRuStoreHost = labels[0] === "nexus-external" && labels[1] === "rustore" && labels[2] === "ru";
+      return resemblesRuStoreHost && !isExpectedRuStoreRepository(match[1]);
+    } catch {
+      return false;
+    }
+  });
+}
+if (hasLookalikeRuStoreRepository(rootGradle)) {
+  throw new Error("Unexpected RuStore-like Maven repository URL; refusing an untrusted repository.");
+}
+
 if (!hasExpectedRuStoreRepository(rootGradle)) {
   const repositoriesMarker = /(allprojects\s*\{\s*repositories\s*\{)/;
   if (!repositoriesMarker.test(rootGradle)) {
