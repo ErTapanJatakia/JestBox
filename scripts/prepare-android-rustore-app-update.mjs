@@ -59,7 +59,6 @@ if (!activity.includes("registerPlugin(RuStoreAppUpdatePlugin.class)")) {
     activity = activity.replace(classMarker, `public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(RuStoreAppUpdatePlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n`);
   }
 }
-}
 const source = resolve(dirname(fileURLToPath(import.meta.url)), "../native/rustore-app-update/RuStoreAppUpdatePlugin.java");
 const targetDirectory = resolve(javaRoot, ...parts);
 await mkdir(targetDirectory, { recursive: true });
