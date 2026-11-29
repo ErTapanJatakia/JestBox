@@ -59,18 +59,20 @@ test("RuStore repository validation fails closed on a lookalike hostname", async
     const untrustedHost = ["nexus-external", "rustore", "ru", "attacker", "invalid"].join(".");
     const untrustedRepository = "https://" + untrustedHost + "/repository/maven-rustore-exposed";
     await writeFile(join(root, "android/build.gradle"),
-      "allprojects {\\n    repositories {\\n        maven { url \"" + untrustedRepository + "\" }\\n    }\\n}\\n");
+      "allprojects {\n    repositories {\n        maven { url \"" + untrustedRepository + "\" }\n    }\n}\n");
     await writeFile(join(root, "android/app/build.gradle"),
-      "plugins { id 'com.android.application' }\\ndependencies {\\n    implementation project(':capacitor-android')\\n}\\n");
+      "plugins { id 'com.android.application' }\ndependencies {\n    implementation project(':capacitor-android')\n}\n");
     await writeFile(join(java, "MainActivity.java"),
-      "package com.jestbox.app;\\n\\nimport com.getcapacitor.BridgeActivity;\\n\\npublic class MainActivity extends BridgeActivity {\\n}\\n");
+      "package com.jestbox.app;\n\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {\n}\n");
 
     const result = spawnSync(process.execPath, [script.pathname], { cwd: root, encoding: "utf8" });
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /Unexpected RuStore-like Maven repository URL/);
     const rootGradle = await readFile(join(root, "android/build.gradle"), "utf8");
     assert.ok(rootGradle.includes(untrustedRepository));
-    assert.ok(!rootGradle.includes("nexus-external.rustore.ru/repository/maven-rustore-exposed"));
+    const trustedHost = ["nexus-external", "rustore", "ru"].join(".");
+    const trustedRepository = "https://" + trustedHost + "/repository/maven-rustore-exposed";
+    assert.ok(!rootGradle.includes(trustedRepository));
   } finally {
     await rm(root, { recursive: true, force: true });
   }
