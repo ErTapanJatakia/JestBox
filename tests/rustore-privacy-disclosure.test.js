@@ -30,6 +30,6 @@ test("app-facing privacy claims do not promise zero tracking while the review SD
   assert.doesNotMatch(localizedUi, /No Tracking|No Data Snooping|Sin rastreo|Без отслеживания|Без слежки|कोई निगरानी नहीं|کوئی نگرانی نہیں|کوئی ٹریکنگ نہیں/i);
   const readiness = await readFile("docs/JESTBOX-V2-READINESS.md", "utf8");
   assert.match(readiness, /Review SDK 10\.5\.2/i);
-  assert.match(readiness, /public guide does not enumerate every technical data field/i);
-  assert.doesNotMatch(readiness, /Release decision: BLOCKED|no merge or public release until/i);
+  assert.match(readiness, /does not enumerate every technical data field/i);
+  assert.doesNotMatch(readiness, /Release decision: BLOCKED|hard release blocker|no merge or public release until/i);
 });
