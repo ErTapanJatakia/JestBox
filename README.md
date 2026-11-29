@@ -91,13 +91,13 @@ relevant rights holder.
 - Compact responsive layout, keyboard focus, screen-reader announcements, and forced-colors support.
 - All joke content and interface assets are bundled locally.
 
-## Privacy by design
+## Privacy and connectivity
 
-- No app accounts, analytics, advertising SDKs, trackers, or app-initiated external API calls.
-- No personal information is requested by the current app logic.
-- No app-created cookies, analytics, trackers, or remote preference sync.
+- Joke browsing and the content library work offline; no account is required.
+- The Android app includes RuStore Reviews & Ratings. After repeated use, it may contact RuStore to request the in-app review flow; RuStore decides whether to display the form.
+- JestBox does not pass joke text, clipboard contents, or local preference history to the Review SDK.
 - Locale, category, and current joke remain in page memory; display/accessibility preferences are saved locally on the device only.
-- Sharing is user-initiated; the operating system and selected recipient app apply their own privacy practices.
+- Copy and sharing are user-initiated; the operating system and selected recipient app apply their own practices.
 
 ## Security automation
 
