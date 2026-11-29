@@ -1,0 +1,186 @@
+# JestBox v2 — Readiness and Integration Plan
+
+**Status:** planning only; no v2 implementation or SDK dependency has been added  
+**Assessment date:** 29 November 2026  
+**Published baseline:** `com.jestbox.app`, version `1.1`, versionCode `2`
+
+## 1. Purpose and guardrails
+
+JestBox v1 is published on RuStore. V2 must be developed as a controlled successor while preserving the existing application identity, production signing identity, offline-first behavior, privacy posture, and release controls.
+
+This document establishes the technical readiness baseline for the previously discussed RuStore SDK sequence. It is not authorization to add SDKs, change version metadata, sign a production APK, submit an update, or publish a release.
+
+Non-negotiable constraints:
+
+- Preserve package ID `com.jestbox.app`; do not create a second app identity.
+- Preserve the existing production signing key and certificate. No key generation, rotation, export, or replacement.
+- Keep development, debug, unsigned candidate, protected production signing, moderation, and publication as separate stages.
+- Keep implementation and validation on the existing GitHub cloud workflow; no local-machine build requirement.
+- Do not add paid APIs, hosting, analytics infrastructure, or a backend merely to support an SDK.
+- Maintain offline-first joke browsing and graceful operation when RuStore is missing, unavailable, outdated, or the user is not signed in.
+- Do not add telemetry, advertising, account registration, or unrelated permissions as incidental SDK side effects.
+- No production signing, RuStore upload, moderation submission, or publication without a separate explicit release instruction.
+
+## 2. V1 baseline and repository status
+
+- Published application: `com.jestbox.app`, version `1.1`, versionCode `2`.
+- Existing signing identity and release evidence are documented in `docs/ANDROID-RELEASE-SIGNING.md`.
+- Main branch after v1 maintenance: `30d34b1db435d7a69850fb11f4b9e88c910140c9`.
+- PRs #119–#127 are merged; latest PR #127 merge commit completed 16/16 post-merge checks successfully.
+- Repository search currently returns no open PRs and no open issues.
+- No identifiable v2 plan, v2 release branch, or formal GitHub Release was found in the repository search performed for this assessment.
+
+Known assurance limitations remain visible and must not be erased by the v2 transition:
+
+1. Four Bearer SARIF observations remain source-reviewed contextual false-positive candidates, not formally cleared or closed.
+2. The connector has not exposed an authoritative historical Code Scanning alerts listing; successful CodeQL jobs do not prove zero open historical alerts.
+3. ZAP evidence is scoped to a disposable local static server, not a production backend or Android WebView runtime.
+4. Four Android runtime SBOM components still lack declared licence metadata; do not guess licence values.
+5. CI builds and automated tests do not replace real-device testing or a human-led penetration test.
+
+## 3. Current technical architecture
+
+- Web application: JavaScript, bundled local joke collections, offline-first.
+- Native container: Capacitor 8.6.2 (`@capacitor/core`, `@capacitor/android`, `@capacitor/cli`).
+- Current repository build process generates the Android platform during CI using `npx cap add android`, then runs `npx cap sync android`.
+- The generated `android/` project is not currently maintained as a committed native source tree. Android hardening is applied through repository scripts after generation/synchronization.
+- Android build toolchain currently uses Java 21, Node.js 22 and Android API 36; the packaged app baseline is minSdk 29 / targetSdk 36.
+
+### Native bridge consequence
+
+RuStore SDKs are Kotlin/Java libraries. Capacitor 8 supports native Java/Kotlin plugins callable from JavaScript. Because the Android platform is generated afresh in CI, native SDK integration must be implemented as reproducible repository-owned source and generation steps (for example, a small local Capacitor plugin package or a fail-closed platform-generation script). A one-off edit to a generated `android/` directory is not durable and is not an acceptable implementation.
+
+The eventual bridge must expose a narrow, typed API, validate all JS inputs, keep SDK exceptions and internal diagnostics out of user-facing UI, and provide a safe no-op/failure path on unsupported devices. No arbitrary JavaScript-to-native command execution or broad bridge surface is acceptable.
+
+## 4. Official RuStore SDK research
+
+The following official developer documentation was reviewed on 29 November 2026. SDK versions must be rechecked immediately before implementation; do not treat sample dependency versions as a final lock decision.
+
+### 4.1 RuStore Ratings & Reviews — first candidate
+
+Official documentation:
+- https://www.rustore.ru/help/en/guides/sdk-reviews-ratings
+- https://www.rustore.ru/help/en/sdk/reviews-ratings
+- https://www.rustore.ru/help/en/sdk/reviews-ratings/kotlin-java
+
+Observed behavior and constraints:
+
+- The current Kotlin/Java documentation index identifies version 10.5.2 as current; the general guide shows `ru.rustore.sdk:review:10.5.2`.
+- Requires Android 8.0+, RuStore installed and current, user signed in, and the app published in RuStore.
+- The app requests a review flow in advance and launches it at a meaningful moment; the `ReviewInfo` is valid for about five minutes.
+- RuStore controls whether the form is displayed. The API does not disclose the rating value or prove that a rating was submitted.
+- The guide states a maximum request frequency of once per day. It advises against prompting during an action or asking users for a positive rating before the form.
+
+JestBox implementation direction, if later approved:
+
+- Consider a single low-friction prompt after repeated meaningful use, never on first launch, app startup, or during joke navigation.
+- Prepare the review flow ahead of the eligible interaction; if preparation or launch fails, continue the app without interruption.
+- Respect RuStore eligibility/rate limits and avoid repeated prompts or in-app rating pressure.
+- Do not infer rating outcomes or build analytics around them.
+
+Version-control caution: the official SDK compatibility matrix still lists the older unified 6.1.0 generation for its “App Feedback and Rating SDK” column, while the current Kotlin/Java Ratings & Reviews page lists 10.5.2. This documentation/version-family mismatch must be resolved against the current versioned Kotlin/Java dependency and release notes before selecting a version or BOM. Do not mix versions by guesswork.
+
+### 4.2 RuStore App Update — second candidate
+
+Official documentation:
+- https://www.rustore.ru/help/en/guides/sdk-in-app-updates
+- https://www.rustore.ru/help/en/sdk/updates
+- https://www.rustore.ru/help/en/sdk/sdk-compatibility
+
+Observed behavior and constraints:
+
+- The current integration guide sample uses `ru.rustore.sdk:appupdate:6.0.0`.
+- The compatibility matrix lists 6.1.0 as the latest common version in its 6.x family and recommends compatible SDK versions/BOM management. The exact current Kotlin/Java release must be verified before pinning.
+- The app must be uploaded to RuStore Console and pass moderation; public publication is not required for the SDK to operate.
+- The test build's signature and package identity must match the build registered in the Console; otherwise a separate project is needed for each build identity.
+- Requires Android 8.0+, a current RuStore app, and RuStore permission to install applications.
+- SDK update types include FLEXIBLE, SILENT and IMMEDIATE.
+
+JestBox implementation direction, if later approved:
+
+- Use only the user-confirmed FLEXIBLE flow as the default: explain that an update is available, invoke RuStore's confirmation UI, and allow the user to defer.
+- Do not use SILENT or IMMEDIATE updates in the initial v2 implementation.
+- No forced update gate, app-start blocking, or self-downloaded APK mechanism.
+- If the SDK is unavailable or update check fails, keep the installed app usable and provide a normal store-page fallback only when a verified destination is available.
+- Test update/no-update, offline, unavailable RuStore, unauthorized user, signature mismatch, download failure, install failure, and return-to-app behavior.
+
+### 4.3 RuStore Tracer — conditional third candidate
+
+Official documentation:
+- https://www.rustore.ru/help/en/developers/tools/analytics-tools/app-tracer/android/modules/crash-anr
+- https://www.rustore.ru/help/en/developers/tools/analytics-tools/app-tracer/android/start
+
+Observed behavior and privacy implications:
+
+- The Crash/ANR module documentation currently shows `ru.ok.tracer:tracer-crash-report:0.2.7`; native crash support is a separate optional dependency.
+- The documented defaults enable crash reporting and ANR reporting. Native crash reporting behavior depends on whether the native module is added.
+- Tracer supports sending non-fatal reports and optional additional event information.
+- The documentation marks some configuration methods deprecated and warns against excessive non-fatal event reporting.
+
+JestBox implementation direction, if later approved:
+
+- Do not add Tracer by default merely to collect telemetry.
+- First establish the exact event payloads, collection/transmission triggers, retention, processing roles, hosting/transfer locations, opt-out/consent behavior, and privacy-policy implications from current official documentation and contractual terms.
+- Default to the minimum necessary collection. Do not attach joke content, clipboard contents, locale preference history, device identifiers, or user-generated data to reports.
+- Explicitly configure reporting behavior rather than relying on SDK defaults. Crash/ANR reporting must not silently become enabled without a completed privacy review.
+- Do not enable native crash collection unless a demonstrated diagnostic need justifies the additional scope.
+- Add an opt-out/consent design if required by the applicable privacy assessment and update the privacy notice before any data collection begins.
+
+### 4.4 RuStore Push — deferred / not justified by current product
+
+Official documentation:
+- https://www.rustore.ru/help/en/sdk/push-notifications/send-push-notifications
+- https://www.rustore.ru/help/sdk/push-notifications
+- https://www.rustore.ru/help/en/sdk/sdk-compatibility
+
+Observed behavior and constraints:
+
+- RuStore's documentation states that its Push SDK is developed by VK and is not itself a RuStore product.
+- Sending messages requires a project ID and service token from RuStore Console. The service token is sent in a server-side Authorization header.
+- A service token must never be embedded in the Android APK, JavaScript bundle, repository, or client-side configuration.
+- The current JestBox app is standalone/offline-first and has no backend or established notification use case.
+
+Decision:
+
+- Do not integrate Push in the initial v2 scope.
+- Reconsider only if a concrete user-benefiting notification requirement is approved and a secure, free server-side delivery design is demonstrated. Do not add a paid backend or expose a service token to manufacture a push capability.
+
+## 5. Proposed implementation order and gates
+
+| Sequence | Candidate | Readiness decision | Required gate |
+|---|---|---|---|
+| 1 | Ratings & Reviews | Suitable first integration candidate | Resolve current Kotlin/Java version/BOM mismatch; implement engagement/frequency guard; no intrusive prompt |
+| 2 | App Update | Suitable second integration candidate | Verify Console project, package/signature identity and exact SDK version; FLEXIBLE only |
+| 3 | Tracer | Conditional; defer until privacy assessment | Data-flow, retention, consent, privacy notice and explicit runtime configuration review |
+| 4 | Push | Excluded from initial v2 | Real notification use case plus secure server-side token custody and free infrastructure feasibility |
+
+Each integration must be delivered independently, with a minimal dependency diff, updated runtime SBOM/licence review, native bridge tests, JS fallback tests, Android build and manifest review, scanner checks, and documented rollback path. Avoid combining all SDKs in one large change.
+
+## 6. V2 versioning and release baseline
+
+- Keep application ID `com.jestbox.app`.
+- The next candidate version would normally be `1.2` / versionCode `3`, subject to the RuStore Console's actual version state and release policy. This is a planning value only; do not modify Gradle or release scripts yet.
+- Preserve the current production signing identity.
+- Do not create or publish a GitHub Release until the exact signed APK and evidence are verified and release approval is given.
+- Keep v1 available and usable throughout v2 development. Do not overwrite or silently replace v1 evidence.
+
+## 7. Required v2 acceptance checks
+
+1. Existing v1 behavior and joke collections remain unchanged unless a separately scoped product change is approved.
+2. All supported locales and RTL behavior remain correct.
+3. Offline browsing works with RuStore absent, network unavailable, or SDK failure.
+4. Native bridge calls are narrow, validated, asynchronous where required, and fail gracefully.
+5. Review flow respects eligibility, timing, and request limits without coercive rating prompts.
+6. Update flow is user-controlled and FLEXIBLE only.
+7. Tracer remains disabled until privacy gates are met; no accidental collection of content or clipboard data.
+8. Push remains absent unless a separate approved use case and secure server architecture are established.
+9. Debug and unsigned release builds pass CI; production signing remains separately protected.
+10. Runtime SBOM, source SBOM, licences, permissions, privacy notice, release evidence and rollback notes are reconciled.
+11. Real-device RuStore acceptance testing is completed before a release candidate is approved.
+12. No RuStore submission, publication, or public distribution occurs without separate explicit release instruction.
+
+## 8. Current decision
+
+V1 maintenance PR backlog is clear and the latest main-branch validation is green. The v2 readiness plan is now documented, but **no SDK integration has started**. The next implementation candidate is Ratings & Reviews, followed by App Update. Tracer remains behind a privacy gate; Push is deferred.
+
+Before the first SDK dependency or native bridge is added, the maintainer must be notified with the exact SDK version, dependency changes, data/permission impact, bridge design, test plan and rollback plan. This document does not bypass that notification gate.
