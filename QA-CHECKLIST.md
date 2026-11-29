@@ -53,6 +53,7 @@
 - [ ] Inspect network activity from both first-party app logic and every bundled SDK; record destination, payload category, trigger, and failure behavior.
 - [ ] Inspect browser storage; only the `jestbox.preferences.v1` local preference record may be written by web app logic. Confirm its contents and that they are not transmitted or synced by JestBox code.
 - [ ] Inventory all runtime SDKs and transitive dependencies. Verify vendor data disclosures and update the privacy notice and RuStore data-category declaration for all user data transmitted through libraries/SDKs, regardless of recipient.
+- [ ] Verify RuStore developer agreement clause 4.9: obtain the exact SDK data-flow and implement explicit user consent before any personal or technical data transmission; do not treat routine engagement interactions as consent.
 - [ ] Confirm no first-party account, advertising, or general-purpose analytics feature is present; separately validate any SDK telemetry and user-facing review/update prompts.
 - [ ] Confirm the app does not read existing clipboard contents.
 - [ ] Confirm sharing is initiated only after an explicit user action and the user chooses the destination app.
