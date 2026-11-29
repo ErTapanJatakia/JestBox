@@ -73,3 +73,57 @@ PR #122 added hostile link-label and image-alt regression coverage. The findings
 2. Improve SBOM scope by separating Android release runtime dependencies from CI/tooling/source inventory, with provenance and licence metadata retained honestly.
 3. Reconcile current GitHub Code Scanning alert state through the repository's Security UI when direct alert API access is available.
 4. After these maintenance items are reconciled, establish the v2 baseline and review current official RuStore SDK compatibility before any integration. SDK work remains sequenced as Review, Update, Tracer (privacy assessment), then Push only if a real notification use case is established.
+
+## Post-merge verification — PR #124 (29 November 2026)
+
+- PR: [#124 — 29 November assurance reconciliation](https://github.com/ErTapanJatakia/JestBox/pull/124)
+- Merge commit: `c3fdb31d6c5494a0033fa43c19bddd0a29787649`
+- The merge commit completed **16/16 check runs successfully**, with zero failed checks.
+- Workflows included CodeQL for JavaScript/TypeScript, Python and GitHub Actions; OSV-Scanner; Trivy; Gitleaks; DevSkim; njsscan; zizmor; actionlint; Scorecard; source SBOM generation; Android build; tablet validation; and ZAP.
+- The CodeQL analysis jobs completed successfully. This is a workflow execution result, not proof that the repository's Code Scanning alert list is empty or that any alert was formally closed. The Code Scanning alerts endpoint remained unavailable through the repository connector during this review.
+- No Bearer workflow ran in this post-merge set. The latest Bearer SARIF observations described above remain the last inspected Bearer evidence; the njsscan workflow is a separate scanner and must not be represented as a fresh Bearer run.
+
+### Android build and packaged manifest verification
+
+- Workflow: [Android debug build run #46212542566](https://github.com/ErTapanJatakia/JestBox/actions/runs/46212542566)
+- Artifact: [debug APK, unsigned release APK and manifest assessment — artifact 15290591545](https://github.com/ErTapanJatakia/JestBox/actions/runs/46212542566/artifacts/15290591545)
+- Android build job completed successfully, including dependency-free regression tests, pinned Capacitor toolchain setup, asset preparation, native project generation, branding, native synchronization, MobSF-driven hardening, debug APK assembly, debug APK signature/alignment verification, unsigned release APK assembly and packaged release-manifest/config verification.
+- Manifest assessment recorded application ID `com.jestbox.app`, min SDK 29, target SDK 36, `allowBackup=false`, no declared sensitive permissions, no enabled cleartext traffic, and a non-debuggable unsigned release APK.
+- The artifact includes an unsigned release APK. The debug APK's signature verification does not imply that the unsigned release APK is signed. Neither APK was production-signed, uploaded to RuStore, or published in this run.
+- Artifact retention is three days; expected expiry 2 December 2026. This short-lived CI artifact is not a replacement for the protected production release evidence.
+
+### Fresh source and Android runtime SBOM evidence
+
+- Source-tree SBOM workflow: [run #46212542546](https://github.com/ErTapanJatakia/JestBox/actions/runs/46212542546) · [artifact 15290342113](https://github.com/ErTapanJatakia/JestBox/actions/runs/46212542546/artifacts/15290342113).
+- The fresh source CycloneDX inventory contains 95 component records (73 libraries and 22 file records), 39 distinct name/version pairs, five records with declared licence metadata and 90 without. The SPDX inventory contains 74 package records. This broad inventory includes source and repository/CI catalogue material; it is not the Android runtime dependency list.
+- Android runtime SBOM validation: [unsigned release SBOM run #46212029993](https://github.com/ErTapanJatakia/JestBox/actions/runs/46212029993) · [artifact 15290133742](https://github.com/ErTapanJatakia/JestBox/actions/runs/46212029993/artifacts/15290133742).
+- The runtime CycloneDX 1.6 SBOM contains 72 Maven components, including 50 AndroidX components, and 285 dependency relationships. Four components have no declared licence metadata. No licence was inferred.
+- The binding records the exact unsigned APK SHA-256 `b839fda581c36a7b2a418ff92b2fe1707e6c616f2d425dd16c75953111b899cc` and SBOM SHA-256 `1db256863ed2502f0281f5ac332fb5b86a0f88d5a7c4fa514ae61d2ee0cebc0a`, source commit `c40dbadba0e0548294b3b3c3d35d1615dc2be9ad`, package `com.jestbox.app`, version `1.1`, version code `2`. The binding explicitly states that it binds the dependency graph to the supplied APK bytes; it does not assert that the APK is signed.
+- The runtime and source SBOMs serve different purposes. Keep both scopes explicit. Do not merge their component counts, discard CI dependencies without explanation, or assign guessed licence identifiers.
+
+### Fresh OWASP ZAP DAST evidence
+
+- Workflow: [run #46212542541](https://github.com/ErTapanJatakia/JestBox/actions/runs/46212542541) · [artifact 15290556796](https://github.com/ErTapanJatakia/JestBox/actions/runs/46212542541/artifacts/15290556796).
+- Target: isolated local static application instance started by the workflow, not a public production website or an authenticated backend.
+- Baseline report: 0 High, 2 Medium, 6 Low, 2 Informational (10 alert categories).
+- Bounded active report: 0 High, 2 Medium, 6 Low, 3 Informational (11 alert categories).
+- Medium categories: Content Security Policy header not set; missing anti-clickjacking header.
+- Low categories: missing/invalid COEP, COOP, CORP, Permissions Policy and X-Content-Type-Options headers; local server version disclosure.
+- Informational categories: suspicious comments and cacheable content; active scan also records User Agent Fuzzer.
+- These are local test-server observations. They do not establish the same conditions in Android WebView, a production service, or RuStore. Do not modify application code to manipulate disposable test-server headers. The active scan did not report a High severity category in this run; that does not mean the target is vulnerability-free.
+
+### Tablet validation
+
+- Workflow: [tablet responsive validation run #46212542647](https://github.com/ErTapanJatakia/JestBox/actions/runs/46212542647).
+- Tablet layout/browser validation and screenshot capture completed successfully; screenshots were retained in the workflow artifact.
+- This is automated viewport validation, not a substitute for hands-on testing across physical devices and Android versions.
+
+### Current assurance disposition
+
+- PR #124 is merged and its 16/16 post-merge checks are successful.
+- The source and Android runtime SBOMs are now explicitly distinguished, with four runtime licence metadata gaps retained as unknown.
+- ZAP's test-server header observations remain documented and scoped to the local static target.
+- Bearer observations remain open as reviewed static-analysis observations; no fresh Bearer run or formal alert closure is claimed.
+- CodeQL jobs completed, but current GitHub Code Scanning alert states remain unverified through the available connector.
+- No production signing, release version change, RuStore upload/publication, deployment, or SDK integration occurred.
+
