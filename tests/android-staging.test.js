@@ -14,6 +14,7 @@ test("Android staging script copies only the local web app and bundled assets", 
     await cp("jokes.js", join(fixture, "jokes.js"));
     await cp("share-bridge.bundle.js", join(fixture, "share-bridge.bundle.js"));
     await cp("locale-detection.js", join(fixture, "locale-detection.js"));
+    await cp("review-engagement.js", join(fixture, "review-engagement.js"));
     await cp("styles.css", join(fixture, "styles.css"));
     await cp("THIRD_PARTY_NOTICES.html", join(fixture, "THIRD_PARTY_NOTICES.html"));
     await cp("assets", join(fixture, "assets"), { recursive: true });
