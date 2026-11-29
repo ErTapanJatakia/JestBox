@@ -32,7 +32,26 @@ let appGradle = await readFile(appGradlePath, "utf8");
 let mainActivity = await readFile(mainActivityPath, "utf8");
 
 const mavenUrl = "https://nexus-external.rustore.ru/repository/maven-rustore-exposed";
-if (!rootGradle.includes(mavenUrl)) {
+function isExpectedRuStoreRepository(candidate) {
+  try {
+    const parsed = new URL(candidate);
+    return parsed.protocol === "https:" &&
+      parsed.hostname === "nexus-external.rustore.ru" &&
+      parsed.port === "" &&
+      parsed.username === "" &&
+      parsed.password === "" &&
+      parsed.pathname === "/repository/maven-rustore-exposed" &&
+      parsed.search === "" &&
+      parsed.hash === "";
+  } catch {
+    return false;
+  }
+}
+function hasExpectedRuStoreRepository(gradleContent) {
+  const repositoryUrls = [...gradleContent.matchAll(/maven\\s*\\{\\s*url\\s+["']([^"']+)["']\\s*\\}/g)];
+  return repositoryUrls.some(match => isExpectedRuStoreRepository(match[1]));
+}
+if (!hasExpectedRuStoreRepository(rootGradle)) {
   const repositoriesMarker = /(allprojects\s*\{\s*repositories\s*\{)/;
   if (!repositoriesMarker.test(rootGradle)) {
     throw new Error("Could not identify the generated allprojects.repositories block; refusing to guess.");
@@ -80,7 +99,7 @@ await Promise.all([
 const finalMainActivity = await readFile(mainActivityPath, "utf8");
 if (!finalMainActivity.includes("registerPlugin(RuStoreReviewPlugin.class)") ||
     !appGradle.includes("ru.rustore.sdk:review:10.5.2") ||
-    !rootGradle.includes(mavenUrl)) {
+    !hasExpectedRuStoreRepository(rootGradle)) {
   throw new Error("RuStore Review native integration invariants failed.");
 }
 console.log("RuStore Review 10.5.2 dependency and Capacitor bridge prepared; no permissions or release settings changed.");
