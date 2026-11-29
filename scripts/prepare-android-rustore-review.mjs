@@ -48,7 +48,7 @@ if (!appGradle.includes("ru.rustore.sdk:review:10.5.2")) {
 }
 
 const expectedPackage = packageParts.join(".");
-const packagePattern = new RegExp(`^package\\s+${expectedPackage.replaceAll(".", "\\\\.")};`, "m");
+const packagePattern = new RegExp(`^package\\s+${expectedPackage.replaceAll(".", "\\.")};`, "m");
 if (!packagePattern.test(mainActivity)) {
   throw new Error("Generated MainActivity package does not match capacitor.config.json.");
 }
