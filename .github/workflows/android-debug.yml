@@ -43,6 +43,7 @@ jobs:
           node --check scripts/prepare-web.mjs
           node --check scripts/prepare-android-branding.mjs
           node --check scripts/prepare-android-security.mjs
+          node --check scripts/prepare-android-rustore-review.mjs
       - name: Run dependency-free regression tests
         run: |
           python3 -m unittest discover -s tests -p 'test_android_apk_*.py' -v
