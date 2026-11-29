@@ -18,7 +18,7 @@ Keep the existing app name consistent with the Android launcher name. RuStore re
 
 **Анекдоты и шутки на 8 языках — даже без интернета**
 
-<text>Character count: 51 / 80 maximum.</text>
+Character count: 49 / 80 maximum.
 
 ### Full description (Russian)
 
