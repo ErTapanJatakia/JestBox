@@ -44,6 +44,7 @@ jobs:
           node --check scripts/prepare-android-branding.mjs
           node --check scripts/prepare-android-security.mjs
           node --check scripts/prepare-android-rustore-review.mjs
+          node --check scripts/prepare-android-rustore-app-update.mjs
           node --check review-engagement.js
       - name: Run dependency-free regression tests
         run: |
@@ -74,7 +75,9 @@ jobs:
         run: npx cap sync android
 
       - name: Prepare RuStore Review SDK bridge
-        run: node scripts/prepare-android-rustore-review.mjs
+        run: |
+          node scripts/prepare-android-rustore-review.mjs
+          node scripts/prepare-android-rustore-app-update.mjs
       - name: Apply MobSF-driven Android security hardening after sync
         run: node scripts/prepare-android-security.mjs
       - name: Assemble debug APK
