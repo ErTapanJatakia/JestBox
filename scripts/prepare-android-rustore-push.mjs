@@ -86,7 +86,7 @@ async function find(directory) {
 await find(javaRoot);
 if (activities.length !== 1) throw new Error(`Expected one MainActivity.java; found ${activities.length}`);
 let activity = await readFile(activities[0], "utf8");
-const packagePattern = new RegExp(`^package\\s+${config.appId.replaceAll(".", "\\\\.")};`, "m");
+const packagePattern = new RegExp(`^package\\s+${config.appId.replaceAll(".", "\\.")};`, "m");
 if (!packagePattern.test(activity)) throw new Error("MainActivity package mismatch.");
 if (!activity.includes("registerPlugin(RuStorePushPlugin.class)")) {
   const marker = /public class MainActivity extends BridgeActivity\s*\{/;
