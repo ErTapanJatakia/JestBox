@@ -57,6 +57,7 @@ jobs:
           node --check scripts/prepare-android-branding.mjs
           node --check scripts/prepare-android-security.mjs
           node --check scripts/prepare-android-rustore-review.mjs
+          node --check review-engagement.js
           node --check scripts/prepare-android-release-version.mjs
           python3 -m unittest discover -s tests -p 'test_android_apk_*.py' -v
           node --test tests/rustore-privacy-disclosure.test.js
