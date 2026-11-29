@@ -22,19 +22,24 @@ const appGradlePath = resolve(root, "android/app/build.gradle");
 let rootGradle = await readFile(rootGradlePath, "utf8");
 let appGradle = await readFile(appGradlePath, "utf8");
 let activity = await readFile(activities[0], "utf8");
+const trustedHost = "nexus-external.rustore.ru";
 const repository = "https://nexus-external.rustore.ru/repository/maven-rustore-exposed";
 function trusted(url) {
   try {
     const value = new URL(url);
-    return value.protocol === "https:" && value.hostname === "nexus-external.rustore.ru" &&
+    return value.protocol === "https:" && value.hostname === trustedHost &&
       !value.port && !value.username && !value.password &&
       value.pathname === "/repository/maven-rustore-exposed" && !value.search && !value.hash;
   } catch { return false; }
 }
 const urls = [...rootGradle.matchAll(/maven\s*\{\s*url\s+["']([^"']+)["']\s*\}/g)].map(match => match[1]);
 if (urls.some(url => {
-  try { return new URL(url).hostname.split(".").slice(0, 3).join(".") === "nexus-external.rustore.ru" && !trusted(url); }
-  catch { return false; }
+  try {
+    const hostname = new URL(url).hostname;
+    const resemblesTrustedHost = hostname === trustedHost ||
+      hostname.endsWith("." + trustedHost) || hostname.startsWith(trustedHost + ".");
+    return resemblesTrustedHost && !trusted(url);
+  } catch { return false; }
 })) throw new Error("Unexpected RuStore-like Maven repository URL.");
 if (!urls.some(trusted)) {
   const marker = /(allprojects\s*\{\s*repositories\s*\{)/;
@@ -63,7 +68,7 @@ const source = resolve(dirname(fileURLToPath(import.meta.url)), "../native/rusto
 const targetDirectory = resolve(javaRoot, ...parts);
 await mkdir(targetDirectory, { recursive: true });
 await cp(source, resolve(targetDirectory, "RuStoreAppUpdatePlugin.java"));
-const finalRepositoryUrls = [...rootGradle.matchAll(/maven\\s*\\{\\s*url\\s+["']([^"']+)["']\\s*\\}/g)].map(match => match[1]);
+const finalRepositoryUrls = [...rootGradle.matchAll(/maven\s*\{\s*url\s+["']([^"']+)["']\s*\}/g)].map(match => match[1]);
 if (!finalRepositoryUrls.some(trusted) ||
     !activity.includes("registerPlugin(RuStoreAppUpdatePlugin.class)") ||
     !appGradle.includes("ru.rustore.sdk:appupdate:10.5.2")) {
