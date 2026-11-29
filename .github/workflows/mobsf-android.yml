@@ -42,6 +42,7 @@ jobs:
           npx cap add android
           node scripts/prepare-android-branding.mjs
           npx cap sync android
+          node scripts/prepare-android-rustore-review.mjs
       - name: Assemble unsigned release APK
         shell: bash
         run: |
