@@ -114,7 +114,7 @@ jobs:
             --version-name "$("$APKANALYZER" manifest version-name "$APK")" \
             --version-code "$("$APKANALYZER" manifest version-code "$APK")"
 
-      - name: Collect RuStore SDK dependency and manifest provenance
+      - name: Collect RuStore SDK dependency, manifest, and licence provenance
         shell: bash
         run: |
           set -euo pipefail
