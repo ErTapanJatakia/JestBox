@@ -40,6 +40,5 @@ test("app-facing privacy claims do not promise zero tracking while the SDK revie
   const readiness = await readFile("docs/JESTBOX-V2-READINESS.md", "utf8");
   assert.match(readiness, /clause 4\.9/i);
   assert.match(readiness, /no merge or public release/i);
-  const readiness = await readFile("docs/JESTBOX-V2-READINESS.md", "utf8");
   assert.match(readiness, /Release decision: BLOCKED/);
 });
