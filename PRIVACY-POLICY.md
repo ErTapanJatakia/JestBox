@@ -21,11 +21,11 @@ When you choose Copy, the displayed joke text is placed on the system clipboard.
 
 On Android, you may choose to enable optional JestBox notifications in Settings & Superpowers. JestBox asks for Android notification permission only after you press Enable notifications; it does not prompt automatically. If enabled, the RuStore Push SDK may use a device push token to support delivery. JestBox does not store, log, or send that token to its own server, and no server-side sender is currently included. Notification permission can also be changed in Android system settings. The app ignores data-only push payloads; notification messages with display fields may be shown by the SDK. Do not send sensitive information in notifications.
 
-## 7. Hosting and platform services
+## 5. Hosting and platform services
 
 A browser, operating system, app store, web host, or network provider may process technical information needed to deliver, secure, or operate its service. That processing is separate from the app's own local features and is governed by the relevant provider's notices. Android builds and third-party platform components should be reviewed independently before release.
 
-## 7. Children, security, and changes
+## 6. Children, security, and changes
 
 JestBox is intended for a general audience and does not create user profiles. Do not post sensitive information in public support channels. If app functionality or data practices change, this policy will be updated to describe the change.
 
@@ -37,7 +37,7 @@ JestBox is intended for a general audience and does not create user profiles. Do
 - **Phone:** [+91 9664332984](tel:+919664332984)
 - **Website:** [https://linktr.ee/ertapanjatakia](https://linktr.ee/ertapanjatakia)
 
-## 7. Privacy contact
+## 8. Privacy contact
 
 - **Name:** Er. Tapan Jatakia (C. Eng.)
 - **Email:** [cyber.litigation.advisor@gmail.com](mailto:cyber.litigation.advisor@gmail.com)
