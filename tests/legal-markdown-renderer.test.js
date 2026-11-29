@@ -102,3 +102,22 @@ test("all eight localized accessibility statements use the approved safe image s
     assert.ok(images.every((image) => image.src === "../assets/wcag22aa-blue.svg"));
   }
 });
+
+test("renders hostile link labels and image alt text as inert text and fixed attributes", () => {
+  const hostileLabel = '<svg onload="alert(1)">label</svg>';
+  const hostileAlt = '<img src=x onerror="alert(1)">';
+  const markdown = `[${hostileLabel}](https://example.com)\n\n![${hostileAlt}](assets/wcag22aa-blue.svg)`;
+  const container = new FakeNode("article");
+
+  renderMarkdown(markdown, container, fakeDocument);
+
+  const links = findNodes(container, "a");
+  const images = findNodes(container, "img");
+  assert.equal(links.length, 1);
+  assert.equal(links[0].textContent, hostileLabel);
+  assert.equal(images.length, 1);
+  assert.equal(images[0].attributes.src, "../assets/wcag22aa-blue.svg");
+  assert.equal(images[0].attributes.alt, hostileAlt);
+  assert.equal(findNodes(container, "svg").length, 0);
+  assert.equal("innerHTML" in container, false);
+});
