@@ -80,7 +80,7 @@ Source and regression evidence supports a contextual false-positive assessment f
 
 - [Run #46215390864](https://github.com/ErTapanJatakia/JestBox/actions/runs/46215390864)
 - [Artifact 15291762095](https://github.com/ErTapanJatakia/JestBox/actions/runs/46215390864/artifacts/15291762095)
-- Target: disposable local static build at `127.0.0.1:8080), not a production website, API backend, authenticated service, or Android WebView runtime.
+- Target: disposable local static build at `127.0.0.1:8080`, not a production website, API backend, authenticated service, or Android WebView runtime.
 
 | Report | High | Medium | Low | Informational | Total alert categories |
 |---|---:|---:|---:|---:|---:|
