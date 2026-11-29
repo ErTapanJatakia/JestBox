@@ -40,7 +40,7 @@ def _end_element(namespace_index, name_index):
     return struct.pack("<HHIIII", 0x0103, 16, 24, 1, NO_INDEX, namespace_index) + struct.pack("<I", name_index)
 
 def build_binary_xml(origin):
-    strings = ["http://www.w3.org/ns/widgets", "widget", "access", "origin", origin]  # DevSkim: ignore DS137138 because Capacitor's local WebView origin is intentionally HTTP on loopback, not a network endpoint.
+    strings = ["http://www.w3.org/ns/widgets", "widget", "access", "origin", origin]  # DevSkim: ignore DS137138 because the W3C Widgets namespace URI is an XML namespace identifier, not an HTTP network request.
     chunks = [
         _string_pool(strings),
         _start_element(0, 1),
