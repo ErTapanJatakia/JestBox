@@ -110,3 +110,36 @@ Keep source/CI inventory and Android release-runtime inventory separate. Improve
 ## V2 sequencing
 
 V2 planning follows completion of v1 maintenance and assurance reconciliation. Before implementation, review current official RuStore SDK compatibility and assess privacy, permissions, consent, data flows, and rollback behavior. The agreed order remains Review, Update, Tracer (privacy assessment first), then Push only if a genuine user-notification use case is established.
+
+
+## PR #126 post-merge reconciliation — 29 November 2026
+
+- [PR #126](https://github.com/ErTapanJatakia/JestBox/pull/126) merged into `main`.
+- Merge commit: `90687bc97f050cfc172e2301bdf77b02d8ef5c5d`.
+- PR checks: 26/26 successful, zero failures.
+- Merge-commit checks: 16/16 successful, zero failures.
+- [Post-merge Android debug run #46216190269](https://github.com/ErTapanJatakia/JestBox/actions/runs/46216190269), [artifact 15292280654](https://github.com/ErTapanJatakia/JestBox/actions/runs/46216190269/artifacts/15292280654). The debug APK build, signature/alignment/checksum verification, and unsigned release APK assembly/validation all completed successfully. The release APK remains unsigned; this was not a production-signing or RuStore-publication run. The debug artifact has short retention and is expected to expire on 2 December 2026.
+- [Post-merge ZAP run #46216190225](https://github.com/ErTapanJatakia/JestBox/actions/runs/46216190225), [artifact 15292235669](https://github.com/ErTapanJatakia/JestBox/actions/runs/46216190225/artifacts/15292235669). The workflow completed against the disposable local application target; it does not represent production hosting, a backend, authenticated flows, or a real-device WebView assessment.
+- [njsscan run #46216190255](https://github.com/ErTapanJatakia/JestBox/actions/runs/46216190255), [artifact 15291213999](https://github.com/ErTapanJatakia/JestBox/actions/runs/46216190255/artifacts/15291213999). This is njsscan, not Bearer.
+- [Source SBOM run #46216190213](https://github.com/ErTapanJatakia/JestBox/actions/runs/46216190213), [artifact 15291803222](https://github.com/ErTapanJatakia/JestBox/actions/runs/46216190213/artifacts/15291803222).
+- [Tablet validation run #46216190212](https://github.com/ErTapanJatakia/JestBox/actions/runs/46216190212), [artifact 15291673709](https://github.com/ErTapanJatakia/JestBox/actions/runs/46216190212/artifacts/15291673709).
+
+### Bearer finding disposition after source review
+
+The latest inspected Bearer SARIF remains [PR #122 run #46176471384](https://github.com/ErTapanJatakia/JestBox/actions/runs/46176471384), artifact 15276270687. Four observations remain:
+
+| Rule | Location | Source-level disposition |
+|---|---|---|
+| `javascript_lang_dangerous_insert_html` | `scripts/legal-markdown-renderer.mjs` (two DOM insertion locations) | The renderer constructs fixed DOM elements, uses text nodes and `textContent`, validates link protocols, and assigns image attributes with DOM APIs. No HTML-string parsing sink was identified. PR #122 added hostile label/alt regression coverage. |
+| `javascript_lang_logger_leak` | `scripts/audit-joke-diversity.mjs` | The CLI intentionally emits an aggregate content-quality report: locale/category identifiers, joke counts, distinct-line counts and uniqueness ratios. It does not emit joke text, credentials, personal data or secrets. The report is a documented diagnostic output, not an application telemetry channel. |
+| `javascript_lang_logger_leak` | `scripts/prepare-android-release-version.mjs` | The CLI emits only public Android version name and version code after preparing the generated Gradle configuration. These are release metadata, not secrets. |
+
+No code change is justified solely to evade these rules: replacing safe DOM APIs or removing useful aggregate CLI output would not improve the security properties. The four observations are therefore assessed as contextual false-positive candidates by source review, but remain in the scanner evidence and have not been suppressed or represented as formally closed. No fresh Bearer run occurred on PR #126: the check named “Scan JavaScript and Node.js security patterns” was njsscan, and the Bearer workflow is separately path-filtered. A future source change should trigger the configured Bearer evaluation.
+
+### Code Scanning alert-state boundary and backlog
+
+CodeQL and other scanner workflow checks on PR #126 completed successfully. Their PR annotations state that no new alerts were found in the changed code; this does not prove that the repository has zero historical open Code Scanning alerts. The available connector still does not provide an authoritative alerts listing, so historical alert closure remains unverified. No dismissal, suppression, or closure is claimed.
+
+At this reconciliation, GitHub search returned no open pull requests and no open issues. This is a repository backlog snapshot, not a claim that all scanner alerts are closed.
+
+No application code, dependency, workflow policy, release version, signing identity, production signing, APK upload, RuStore publication, deployment, or SDK integration changed as part of this reconciliation.
