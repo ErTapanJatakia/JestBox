@@ -41,3 +41,21 @@ test("RuStore App Update preparation rejects a non-canonical package", async () 
     assert.match(result.stderr, /Unexpected Android application ID/);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test("RuStore App Update preparation rejects a deceptive RuStore-like repository host", async () => {
+  const root = await mkdtemp(join(tmpdir(), "jestbox-rustore-update-host-"));
+  try {
+    const java = join(root, "android/app/src/main/java/com/jestbox/app");
+    await mkdir(java, { recursive: true });
+    await writeFile(join(root, "capacitor.config.json"), JSON.stringify({ appId: "com.jestbox.app" }));
+    await writeFile(
+      join(root, "android/build.gradle"),
+      'allprojects { repositories { maven { url "https://nexus-external.rustore.ru.attacker.invalid/repository/maven-rustore-exposed" } } }'
+    );
+    await writeFile(join(root, "android/app/build.gradle"), "dependencies {\\n}\\n");
+    await writeFile(join(java, "MainActivity.java"), "package com.jestbox.app;\\nimport com.getcapacitor.BridgeActivity;\\npublic class MainActivity extends BridgeActivity {\\n}\\n");
+    const result = spawnSync(process.execPath, [script.pathname], { cwd: root, encoding: "utf8" });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Unexpected RuStore-like Maven repository URL/);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
