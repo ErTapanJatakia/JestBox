@@ -152,3 +152,12 @@ PR #129 introduces a narrowly scoped native RuStore Reviews & Ratings SDK 10.5.2
 The app stores only a private local timestamp to enforce a 24-hour request cooldown. The bridge has no user-visible error path and continues normal app operation if preparation or launch fails. No new Android manifest permission is intentionally added; the existing INTERNET permission remains. This changes the previous network boundary: the app is no longer strictly free of application-runtime third-party network SDKs once this optional flow is invoked.
 
 Provider-side payload fields, retention and processing location are not fully specified in the public integration guide. Confirm those details and update the privacy notice before any public release containing an enabled Review flow. SDK licence/notice attribution must also be verified from the resolved artifact and terms; do not infer a licence.
+
+
+## RuStore Review SDK resolved dependency and manifest impact — PR #129
+
+The unsigned release SBOM for PR #129 (source commit 61bdb76ebc7b621e0ba3aae5fb049ccebd72bba3) resolves six RuStore runtime modules: review 10.5.2, activitylauncher 10.5.2, analytics 10.5.0, core 10.5.0, metrics 10.5.2, and reactive 10.5.0. The SBOM contains 80 components and 308 relationships; ten records lack declared licence metadata, comprising four generated Android project components and all six RuStore modules. No licence is inferred.
+
+The release manifest verifier observed ACCESS_NETWORK_STATE, INTERNET, RECEIVE_BOOT_COMPLETED, and the app-specific DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION. It also observed non-exported RuStoreActivityLauncher, SendMetricsEventJobService, and androidx.startup.InitializationProvider components. The launcher activity remains the only exported application component in this verifier output. Exact per-AAR permission/component provenance is pending the dedicated SDK provenance artifact; do not attribute individual entries to a specific module until that evidence is inspected.
+
+The Review SDK public guide does not fully disclose provider-side data categories, payloads, retention, or processing locations. RuStore's app-publication data-category guidance requires developers to declare user data transmitted through libraries/SDKs regardless of recipient. The current privacy notice and RuStore data-category declaration therefore remain release blockers pending vendor evidence. The feature is not approved for v2 public distribution.
