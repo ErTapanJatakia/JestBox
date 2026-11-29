@@ -196,3 +196,12 @@ The first implementation is being developed independently on feature/rustore-rev
 - The SDK dependency is applied to generated debug, release-candidate, SBOM, MobSF and protected-signing builds through the same script. Production signing/publication behavior and version metadata are not changed by this integration.
 
 This branch is implementation work, not a release approval. Do not sign, upload, submit for moderation, or publish it until the release/privacy/licence gates are complete.
+
+
+## 10. RuStore Review SDK dependency, manifest, and privacy gate update
+
+PR #129's unsigned release SBOM confirms six RuStore runtime modules: Review 10.5.2, Activity Launcher 10.5.2, Analytics 10.5.0, Core 10.5.0, Metrics 10.5.2, and Reactive 10.5.0. Runtime inventory: 80 components, 308 relationships, and 10 components without declared licence metadata (four generated Android project entries plus the six RuStore modules). No licence classification is inferred.
+
+The release manifest verifier observed ACCESS_NETWORK_STATE, INTERNET, RECEIVE_BOOT_COMPLETED, and com.jestbox.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION; components include non-exported RuStore Activity Launcher and Metrics Job Service plus AndroidX Startup. The two additional Android permissions are a real manifest change even though the repository-owned bridge script does not directly declare them. Per-AAR manifest provenance is being collected before assigning exact origin.
+
+**Release decision: BLOCKED.** The public Review SDK guide does not fully specify data categories, payload fields, triggers, retention, or processing locations for the Analytics/Metrics transitive modules. RuStore's app-publication guidance requires disclosure of user data sent through SDKs regardless of whether the recipient is the developer or a third party. Obtain vendor data-flow/licence documentation, inspect AAR manifests/POMs, update the privacy notice and store data-category declaration, and verify the final merged manifest before any v2 public release. No production signing, upload, moderation, or publication is authorized by this work.
