@@ -63,10 +63,11 @@ const source = resolve(dirname(fileURLToPath(import.meta.url)), "../native/rusto
 const targetDirectory = resolve(javaRoot, ...parts);
 await mkdir(targetDirectory, { recursive: true });
 await cp(source, resolve(targetDirectory, "RuStoreAppUpdatePlugin.java"));
-await Promise.all([writeFile(rootGradlePath, rootGradle), writeFile(appGradlePath, appGradle), writeFile(activities[0], activity)]);
-if (!activity.includes("registerPlugin(RuStoreAppUpdatePlugin.class)") ||
-    !appGradle.includes("ru.rustore.sdk:appupdate:10.5.2") ||
-    !rootGradle.includes(repository)) {
+const finalRepositoryUrls = [...rootGradle.matchAll(/maven\\s*\\{\\s*url\\s+["']([^"']+)["']\\s*\\}/g)].map(match => match[1]);
+if (!finalRepositoryUrls.some(trusted) ||
+    !activity.includes("registerPlugin(RuStoreAppUpdatePlugin.class)") ||
+    !appGradle.includes("ru.rustore.sdk:appupdate:10.5.2")) {
   throw new Error("RuStore App Update integration invariants failed.");
 }
+await Promise.all([writeFile(rootGradlePath, rootGradle), writeFile(appGradlePath, appGradle), writeFile(activities[0], activity)]);
 console.log("RuStore App Update 10.5.2 FLEXIBLE-only bridge prepared.");
