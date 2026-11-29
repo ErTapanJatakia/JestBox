@@ -158,6 +158,23 @@ Provider-side payload fields, retention and processing location are not fully sp
 
 The unsigned release SBOM for PR #129 (source commit 61bdb76ebc7b621e0ba3aae5fb049ccebd72bba3) resolves six RuStore runtime modules: review 10.5.2, activitylauncher 10.5.2, analytics 10.5.0, core 10.5.0, metrics 10.5.2, and reactive 10.5.0. The SBOM contains 80 components and 308 relationships; ten records lack declared licence metadata, comprising four generated Android project components and all six RuStore modules. No licence is inferred.
 
-The release manifest verifier observed ACCESS_NETWORK_STATE, INTERNET, RECEIVE_BOOT_COMPLETED, and the app-specific DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION. It also observed non-exported RuStoreActivityLauncher, SendMetricsEventJobService, and androidx.startup.InitializationProvider components. The launcher activity remains the only exported application component in this verifier output. Exact per-AAR permission/component provenance is pending the dedicated SDK provenance artifact; do not attribute individual entries to a specific module until that evidence is inspected.
+The release manifest verifier observed ACCESS_NETWORK_STATE, INTERNET, RECEIVE_BOOT_COMPLETED, and the app-specific DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION. It also observed non-exported RuStoreActivityLauncher, SendMetricsEventJobService, and androidx.startup.InitializationProvider components. The launcher activity remains the only exported application component in this verifier output. Per-AAR provenance is now established in the dedicated SDK provenance artifact and detailed below.
 
 The Review SDK public guide does not fully disclose provider-side data categories, payloads, retention, or processing locations. RuStore's app-publication data-category guidance requires developers to declare user data transmitted through libraries/SDKs regardless of recipient. The current privacy notice and RuStore data-category declaration therefore remain release blockers pending vendor evidence. The feature is not approved for v2 public distribution.
+
+
+### Per-AAR provenance and licensing evidence — 29 November 2026
+
+The dedicated provenance artifact from Android release SBOM run 46221671973 (artifact 15294442449) contains all six resolved RuStore AAR manifests and POMs plus the Gradle manifest-merger report. The unsigned APK/SBOM binding artifact is 15293644683. It binds source merge commit 339f0d568adeac9321d7050d6c3eb2b130929ffa, package com.jestbox.app, version 1.1/code 2, unsigned APK SHA-256 b7b03f463548945d50ee495c36141e90733c62b83c9b73e92854c832aa14a4de, and SBOM SHA-256 4f762427444182fa4daf79b6c226c526a7763a94ed740e7cd142be53d94be8ce. The runtime SBOM has 80 components and 308 relationships; ten entries have no declared licence metadata, including all six RuStore modules.
+
+Manifest origin is now established:
+- metrics 10.5.2 declares ACCESS_NETWORK_STATE, RECEIVE_BOOT_COMPLETED, INTERNET, and the non-exported SendMetricsEventJobService protected by BIND_JOB_SERVICE. INTERNET was already declared by JestBox; the two additional permissions originate in metrics 10.5.2.
+- activitylauncher 10.5.2 adds non-exported RuStoreActivityLauncher.
+- analytics 10.5.0 adds a package-visibility query for ru.vk.store.provider.analytics.AnalyticsProvider.
+- review 10.5.2 adds a package-visibility query for ru.vk.store.provider.review.RemoteReviewFlowProvider.
+- core 10.5.0 adds package queries for ru.vk.store and ru.vk.store.qa plus an HTTPS browser intent query.
+- AndroidX InitializationProvider is not a RuStore component; its metadata comes from emoji2, lifecycle-process, and profileinstaller.
+
+None of the six RuStore POMs contains a Maven licenses element. The SBOM consequently reports no licence metadata for these modules. The public GitFlic sample repository states that the sample software is MIT-licensed; that licence does not establish the licence of the separately distributed Maven SDK artifacts. Do not attribute MIT (or any other licence) to the SDK without the vendor's SDK terms or written confirmation. The build provenance currently captures AAR manifests and POMs; embedded AAR licence/NOTICE files are being checked separately.
+
+The official Review SDK example also says the app ID and signing certificate must match the app published in RuStore. The CI debug APK is debug-signed and the release candidate is unsigned; no production signing was run. Therefore the SDK's live review flow has not been end-to-end tested against RuStore. Do not sign a candidate or submit it for testing without the separate release-signing authorization.
