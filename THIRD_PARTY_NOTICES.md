@@ -373,3 +373,8 @@ This file does not change package versions, application code, tests, Trivy confi
 - [Playwright v1.56.1 NOTICE](https://github.com/microsoft/playwright/blob/v1.56.1/NOTICE)
 - [Playwright v1.56.1 package manifest](https://github.com/microsoft/playwright/blob/v1.56.1/packages/playwright/package.json)
 - [Playwright Core v1.56.1 package manifest](https://github.com/microsoft/playwright/blob/v1.56.1/packages/playwright-core/package.json)
+
+
+## RuStore Reviews & Ratings SDK — pending licence verification
+
+The PR #129 Android release candidate resolves the following RuStore runtime artifacts: review 10.5.2, activitylauncher 10.5.2, analytics 10.5.0, core 10.5.0, metrics 10.5.2, and reactive 10.5.0. The release SBOM does not contain declared licence metadata for these six modules. The six Maven POMs have no licenses element, and the inspected AAR archives contain no LICENSE, NOTICE, or COPYING files. None of the six Maven POMs contains a licenses element, and the runtime SBOM has no licence metadata for them. The MIT licence on RuStore's sample application applies to that example project, not automatically to the separately distributed SDK artifacts. Obtain the SDK licence terms and required attribution from RuStore before release. No open-source licence is inferred; this notice is not a complete attribution record for a build containing the Review SDK.

@@ -143,3 +143,66 @@ CodeQL and other scanner workflow checks on PR #126 completed successfully. Thei
 At this reconciliation, GitHub search returned no open pull requests and no open issues. This is a repository backlog snapshot, not a claim that all scanner alerts are closed.
 
 No application code, dependency, workflow policy, release version, signing identity, production signing, APK upload, RuStore publication, deployment, or SDK integration changed as part of this reconciliation.
+
+
+## RuStore Review SDK source-flow reassessment — PR #129
+
+PR #129 introduces a narrowly scoped native RuStore Reviews & Ratings SDK 10.5.2 bridge. The existing JavaScript app does not gain direct fetch/XHR/WebSocket calls; the native SDK can communicate with RuStore only after the in-session engagement threshold is reached. JestBox passes no joke text, clipboard content, locale preference, or user-entered content to the SDK. The SDK does not return the user's rating value or review text to the app.
+
+The app stores only a private local timestamp to enforce a 24-hour request cooldown. The bridge has no user-visible error path and continues normal app operation if preparation or launch fails. The repository-owned bridge source does not directly declare Android permissions; however, the resolved SDK dependency manifests add entries to the final merged manifest, including ACCESS_NETWORK_STATE and RECEIVE_BOOT_COMPLETED. This changes the previous network boundary: the app is no longer strictly free of application-runtime third-party network SDKs once this optional flow is invoked. The exact per-AAR permission origins are recorded as pending provenance review below.
+
+Provider-side payload fields, retention and processing location are not fully specified in the public integration guide. Confirm those details and update the privacy notice before any public release containing an enabled Review flow. SDK licence/notice attribution must also be verified from the resolved artifact and terms; do not infer a licence.
+
+
+## RuStore Review SDK resolved dependency and manifest impact — PR #129
+
+The unsigned release SBOM for PR #129 (source commit 61bdb76ebc7b621e0ba3aae5fb049ccebd72bba3) resolves six RuStore runtime modules: review 10.5.2, activitylauncher 10.5.2, analytics 10.5.0, core 10.5.0, metrics 10.5.2, and reactive 10.5.0. The SBOM contains 80 components and 308 relationships; ten records lack declared licence metadata, comprising four generated Android project components and all six RuStore modules. No licence is inferred.
+
+The release manifest verifier observed ACCESS_NETWORK_STATE, INTERNET, RECEIVE_BOOT_COMPLETED, and the app-specific DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION. It also observed non-exported RuStoreActivityLauncher, SendMetricsEventJobService, and androidx.startup.InitializationProvider components. The launcher activity remains the only exported application component in this verifier output. Per-AAR provenance is now established in the dedicated SDK provenance artifact and detailed below.
+
+The Review SDK public guide does not fully disclose provider-side data categories, payloads, retention, or processing locations. RuStore's app-publication data-category guidance requires developers to declare user data transmitted through libraries/SDKs regardless of recipient. The current privacy notice and RuStore data-category declaration therefore remain release blockers pending vendor evidence. The feature is not approved for v2 public distribution.
+
+
+### Per-AAR provenance and licensing evidence — 29 November 2026
+
+The dedicated provenance artifact from Android release SBOM run 46221671973 (artifact 15294442449) contains all six resolved RuStore AAR manifests and POMs plus the Gradle manifest-merger report. The unsigned APK/SBOM binding artifact is 15293644683. It binds source merge commit 339f0d568adeac9321d7050d6c3eb2b130929ffa, package com.jestbox.app, version 1.1/code 2, unsigned APK SHA-256 b7b03f463548945d50ee495c36141e90733c62b83c9b73e92854c832aa14a4de, and SBOM SHA-256 4f762427444182fa4daf79b6c226c526a7763a94ed740e7cd142be53d94be8ce. The runtime SBOM has 80 components and 308 relationships; ten entries have no declared licence metadata, including all six RuStore modules.
+
+Manifest origin is now established:
+- metrics 10.5.2 declares ACCESS_NETWORK_STATE, RECEIVE_BOOT_COMPLETED, INTERNET, and the non-exported SendMetricsEventJobService protected by BIND_JOB_SERVICE. INTERNET was already declared by JestBox; the two additional permissions originate in metrics 10.5.2.
+- activitylauncher 10.5.2 adds non-exported RuStoreActivityLauncher.
+- analytics 10.5.0 adds a package-visibility query for ru.vk.store.provider.analytics.AnalyticsProvider.
+- review 10.5.2 adds a package-visibility query for ru.vk.store.provider.review.RemoteReviewFlowProvider.
+- core 10.5.0 adds package queries for ru.vk.store and ru.vk.store.qa plus an HTTPS browser intent query.
+- AndroidX InitializationProvider is not a RuStore component; its metadata comes from emoji2, lifecycle-process, and profileinstaller.
+
+None of the six RuStore POMs contains a Maven licenses element. The SBOM consequently reports no licence metadata for these modules. The public GitFlic sample repository states that the sample software is MIT-licensed; that licence does not establish the licence of the separately distributed Maven SDK artifacts. Do not attribute MIT (or any other licence) to the SDK without the vendor's SDK terms or written confirmation. The build provenance currently captures AAR manifests and POMs; embedded AAR licence/NOTICE files are being checked separately.
+
+The official Review SDK example also says the app ID and signing certificate must match the app published in RuStore. The CI debug APK is debug-signed and the release candidate is unsigned; no production signing was run. Therefore the SDK's live review flow has not been end-to-end tested against RuStore. Do not sign a candidate or submit it for testing without the separate release-signing authorization.
+
+
+## RuStore developer agreement: explicit-consent gate — 29 November 2026
+
+The official RuStore developer distribution agreement, clause 4.9, states that the developer must not transmit user personal or technical information without the user's explicit consent. Clause 5.13 clarifies that RuStore SDK documentation provides integration methodology and examples, not a complete answer to every implementation question; RuStore may provide technical consultation. Official agreement: https://www.rustore.ru/help/legal/devs/developers-agreement (clauses 4.9 and 5.13). Review SDK guide: https://www.rustore.ru/help/en/sdk/reviews-ratings/kotlin-java/10-5-2. RuStore data-category declaration guidance: https://www.rustore.ru/help/en/developers/publishing-and-verifying-apps/app-publication/new-version-app/declare-app-permissions/data-categories.
+
+The current candidate calls requestReviewFlow() after 8 deliberate joke changes and launchReviewFlow() after 16 in the same session. There is no explicit user-consent step before the first SDK call. The public guide does not establish whether the Analytics/Metrics modules transmit personal or technical information, the exact fields, initialization/boot triggers, recipients, retention, processing locations, or transfer destinations. Do not assume the repeated joke interactions constitute explicit consent to unknown technical data processing. This is a hard release blocker: obtain written vendor data-flow and consent guidance, then implement an accurate just-in-time disclosure/consent mechanism if required before any SDK request is made. No merge or public release until this is resolved.
+
+The final release candidate in run 46222395790 is still unsigned: APK SHA-256 fd7e7e1ccef92f3419dfb4710de0a7346fa1cd958a13f5f92d8336c2c10ead44; SBOM SHA-256 4e2ccbcf02754710deb3d45f1e254038ba0b02c0b872585ff3433f2447623093; source merge commit 2a87a867f4487b480f72e7e2c79412d66f4229b8; package com.jestbox.app; version 1.1/code 2. Runtime SBOM: 80 components, 308 relationships, 10 without declared licence metadata. Provenance artifact 15294264449 contains the six AAR manifests, POMs and manifest-merger report. The POMs contain no licenses element, and the AAR archive scan found no LICENSE/NOTICE/COPYING entries. RuStore's sample-project MIT licence does not establish the licence of the SDK binaries. Vendor SDK terms and attribution remain mandatory before release.
+
+
+## Final PR #129 verification evidence — 29 November 2026
+
+PR #129 head a657a440f70d32a2d8af59fc87869d3e9ff76492 completed **16/16 workflow runs successfully** (workflow set run on merge ref f90b7a21293a66eb803574d430d218498bc2bf2f). This is CI validation of the proposed change, not approval to merge or release.
+
+- Android debug build passed, including debug APK signature/alignment/checksum validation. Unsigned release candidate build passed.
+- Android release SBOM validation passed. Runtime SBOM: CycloneDX 1.6, 80 components, 308 relationships, 10 entries without declared licence metadata (six RuStore modules and four generated Android project entries). Binding: APK SHA-256 f3262b6cca26bde725fe8562d974969884c1e1cb6a566d45bf92d27d3f5fbb1b; SBOM SHA-256 4f8caaaac796c64a43cdc0db423ff6944afe3fb205c0dfdc422e918a7ead55e4; source merge commit f90b7a21293a66eb803574d430d218498bc2bf2f; package com.jestbox.app; version 1.1/code 2. The binding explicitly does not assert that the supplied APK is signed.
+- SDK provenance artifact 15295110172 confirms the six AAR manifests and POMs. No POM has a Maven licenses element; no LICENSE, NOTICE, or COPYING file was found in the six AAR archives. The sample project's MIT licence is not evidence of the SDK binaries' licence.
+- OWASP ZAP run 46222777269 / artifact 15295040265: passive baseline only against disposable local static build 127.0.0.1:8080; 0 High, 2 Medium, 6 Low, 2 Informational. Active scan was skipped on this PR event. Not production hosting, backend, authenticated flow, or Android WebView runtime.
+- Bearer run 46222777371 / artifact 15294279875: five SARIF findings. Two existing dangerous_insert_html observations in scripts/legal-markdown-renderer.mjs:124 and :167; reviewed DOM construction/textContent/URL allowlist plus hostile-content regression coverage remains in place. One observable_timing observation at scripts/prepare-android-rustore-review.mjs:45 is a comparison of parsed public repository URL fields against fixed public constants; it involves no secret or authentication value and is retained as a contextual false-positive candidate, not suppressed. Two logger_leak observations are the existing aggregate joke-diversity CLI output and public version name/code output. No finding is claimed cleared or formally closed.
+- CodeQL alerts #166 and #167 previously pointed at substring-based repository URL checks. The source now parses URLs and validates HTTPS, exact host, port, path, credentials, query and fragment, with a lookalike-host regression test. The connector did not provide authoritative current Code Scanning alert state; do not claim formal alert closure.
+- DevSkim run 46222777282 / artifact 15294905991: 0 errors, 1 warning, 35 notes. The warning is an http://localhost URL in tests/test_android_apk_config_verifier.py (a local-origin test fixture). Notes are debug-string detections in tests/workflows and a fixed-delay UI toast timeout in script.js; these are source-reviewed contexts, not automatically cleared scanner alerts.
+- Trivy run 46222777294 / artifact 15294543055: five licence-classification notes only (Playwright/Playwright Core Apache-2.0, Capacitor Core/Share MIT, tslib 0BSD); no vulnerability findings. OSV-Scanner run 46222777273 / artifact 15293744325: zero results. Gitleaks run 46222777286 / artifact 15294647024: zero results. njsscan run 46222777395 / artifact 15294642123: zero results.
+- JestBox validation, tablet screenshots, Dependency Review, actionlint, zizmor, OpenSSF Scorecard and Syft completed successfully.
+
+The Review SDK's live flow has not been end-to-end tested: RuStore's official example requires the application ID and signing certificate to match the published app, while CI's debug APK is debug-signed and the release candidate is unsigned. No production signing or store submission was performed.
+
+**Release decision remains BLOCKED.** The current code calls requestReviewFlow() after 8 deliberate joke changes without an explicit-consent step. RuStore developer distribution agreement clause 4.9 requires explicit consent before transmitting user personal or technical information. The SDK data categories/triggers remain undisclosed, and the six SDK artifacts have no licence/notice metadata. Obtain written vendor data-flow, consent and licensing guidance; implement a precise consent gate if required; update the privacy notice and store data-category declaration; then retest. Do not merge or publish this candidate before those gates are satisfied.

@@ -43,9 +43,12 @@ jobs:
           node --check scripts/prepare-web.mjs
           node --check scripts/prepare-android-branding.mjs
           node --check scripts/prepare-android-security.mjs
+          node --check scripts/prepare-android-rustore-review.mjs
+          node --check review-engagement.js
       - name: Run dependency-free regression tests
         run: |
           python3 -m unittest discover -s tests -p 'test_android_apk_*.py' -v
+          node --test --test-reporter=spec tests/rustore-privacy-disclosure.test.js
           node --test
       - name: Set up Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v4.7.1
@@ -69,6 +72,9 @@ jobs:
         run: node scripts/prepare-android-branding.mjs
       - name: Synchronize native project
         run: npx cap sync android
+
+      - name: Prepare RuStore Review SDK bridge
+        run: node scripts/prepare-android-rustore-review.mjs
       - name: Apply MobSF-driven Android security hardening after sync
         run: node scripts/prepare-android-security.mjs
       - name: Assemble debug APK

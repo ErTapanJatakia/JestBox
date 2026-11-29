@@ -32,3 +32,11 @@ For each new interface document purpose/owner, data categories, direction, authe
 | Date | Change |
 |---|---|
 | 2026-11-28 | Initial inventory based on current application and workflow architecture. |
+
+## RuStore Reviews & Ratings SDK — v2 integration
+
+| Interface | Trigger | Data passed by JestBox | Boundary |
+|---|---|---|---|
+| RuStore Reviews & Ratings SDK 10.5.2 | After 16 deliberate "another joke" actions in one app session; request preparation starts after action 8 | No joke text, clipboard content, preferences, or user-entered content is passed by JestBox | The SDK contacts RuStore to prepare and launch its review flow. RuStore eligibility, authentication and display behavior are provider-controlled. JestBox does not receive the rating value or review text. A local private 24-hour request cooldown is maintained on-device. |
+
+The integration adds no first-party account, advertising, push, or application backend capability. The resolved Android release runtime graph also includes RuStore analytics 10.5.0 and metrics 10.5.2 modules as transitive dependencies of Review, alongside activitylauncher 10.5.2, core 10.5.0, and reactive 10.5.0. Their presence is confirmed by the release SBOM; it does not, by itself, establish the exact telemetry emitted or the fields transmitted. The public guide does not fully enumerate payload fields, triggers, retention, or processing locations. Treat this as an unresolved third-party data-flow boundary, not as proof that no analytics/metrics processing occurs. The current code has no explicit-consent step before requestReviewFlow(). RuStore developer agreement clause 4.9 prohibits transmission of user personal or technical information without explicit user consent; clause 5.13 says SDK documentation is methodology/examples rather than complete implementation guidance. Do not merge or release until RuStore confirms data categories/triggers and the app implements any required explicit consent before the first SDK call.

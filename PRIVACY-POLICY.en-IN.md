@@ -5,7 +5,7 @@
 
 ## 1. In brief
 
-JestBox is an offline-first joke app. Its core features run from files bundled with the app. The app does not create accounts, request personal information, run advertising or analytics, use tracking tools, or call external APIs.
+JestBox remains offline-first for joke browsing. The Android app includes RuStore's Reviews & Ratings SDK. After repeated use, JestBox may contact RuStore to request its in-app review flow. RuStore decides whether to show the form; JestBox does not receive your rating or review text. The public guide does not list every technical data field or retention detail used by the SDK's supporting modules. JestBox does not pass joke text, clipboard contents, or local preference history to the review SDK.
 
 ## 2. Information kept on your device
 
