@@ -30,14 +30,14 @@ public final class RuStoreReviewPlugin extends Plugin {
         SharedPreferences preferences = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         long now = System.currentTimeMillis();
         long lastRequestAt = preferences.getLong(LAST_REQUEST_AT, 0L);
-        if (lastRequestAt > 0L && now >= lastRequestAt && now - lastRequestAt < REQUEST_COOLDOWN_MS) {
+        if (lastRequestAt > 0L && (now < lastRequestAt || now - lastRequestAt < REQUEST_COOLDOWN_MS)) {
             call.resolve(new JSObject().put("ready", false));
             return;
         }
 
         // Persist the local cooldown before contacting RuStore so repeated launches
         // cannot exceed the SDK's documented once-per-day request limit.
-        preferences.edit().putLong(LAST_REQUEST_AT, now).apply();
+        if (!preferences.edit().putLong(LAST_REQUEST_AT, now).commit()) {\n            call.resolve(new JSObject().put("ready", false));\n            return;\n        }
         pendingReviewInfo = null;
 
         try {
