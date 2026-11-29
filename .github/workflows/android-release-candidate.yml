@@ -90,6 +90,9 @@ jobs:
       - name: Synchronize Capacitor Android project
         run: npx cap sync android
 
+      - name: Prepare RuStore Review SDK bridge
+        run: node scripts/prepare-android-rustore-review.mjs
+
       - name: Apply Android security hardening after Capacitor sync
         run: node scripts/prepare-android-security.mjs
 
