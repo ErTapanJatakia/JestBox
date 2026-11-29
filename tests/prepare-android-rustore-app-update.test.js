@@ -25,7 +25,9 @@ test("RuStore App Update preparation is reproducible and idempotent", async () =
     const plugin = await readFile(join(java, "RuStoreAppUpdatePlugin.java"), "utf8");
     assert.equal((gradle.match(/ru\.rustore\.sdk:appupdate:10\.5\.2/g) || []).length, 1);
     assert.equal((activity.match(/registerPlugin\(RuStoreAppUpdatePlugin\.class\)/g) || []).length, 1);
-    assert.match(plugin, /import ru\\.rustore\\.sdk\\.appupdate\\.manager\\.factory\\.RuStoreAppUpdateManagerFactory;/);\n    assert.match(plugin, /RuStoreAppUpdateManagerFactory\\.INSTANCE\\.create\\(getActivity\\(\\)\\)/);\n    assert.match(plugin, /AppUpdateType.FLEXIBLE/);
+    assert.match(plugin, /import ru\\.rustore\\.sdk\\.appupdate\\.manager\\.factory\\.RuStoreAppUpdateManagerFactory;/);
+    assert.match(plugin, /RuStoreAppUpdateManagerFactory\\.INSTANCE\\.create\\(getActivity\\(\\)\\)/);
+    assert.match(plugin, /AppUpdateType.FLEXIBLE/);
     assert.doesNotMatch(plugin, /AppUpdateType\.(IMMEDIATE|SILENT)/);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
