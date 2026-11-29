@@ -143,3 +143,12 @@ CodeQL and other scanner workflow checks on PR #126 completed successfully. Thei
 At this reconciliation, GitHub search returned no open pull requests and no open issues. This is a repository backlog snapshot, not a claim that all scanner alerts are closed.
 
 No application code, dependency, workflow policy, release version, signing identity, production signing, APK upload, RuStore publication, deployment, or SDK integration changed as part of this reconciliation.
+
+
+## RuStore Review SDK source-flow reassessment — PR #129
+
+PR #129 introduces a narrowly scoped native RuStore Reviews & Ratings SDK 10.5.2 bridge. The existing JavaScript app does not gain direct fetch/XHR/WebSocket calls; the native SDK can communicate with RuStore only after the in-session engagement threshold is reached. JestBox passes no joke text, clipboard content, locale preference, or user-entered content to the SDK. The SDK does not return the user's rating value or review text to the app.
+
+The app stores only a private local timestamp to enforce a 24-hour request cooldown. The bridge has no user-visible error path and continues normal app operation if preparation or launch fails. No new Android manifest permission is intentionally added; the existing INTERNET permission remains. This changes the previous network boundary: the app is no longer strictly free of application-runtime third-party network SDKs once this optional flow is invoked.
+
+Provider-side payload fields, retention and processing location are not fully specified in the public integration guide. Confirm those details and update the privacy notice before any public release containing an enabled Review flow. SDK licence/notice attribution must also be verified from the resolved artifact and terms; do not infer a licence.
