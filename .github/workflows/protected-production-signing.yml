@@ -244,6 +244,7 @@ jobs:
           echo "::add-mask::$API_KEY"
           echo "MOBSF_API_KEY=$API_KEY" >> "$GITHUB_ENV"
           MOBSF_LOOPBACK_BIND="127.0.0.1:8000:8000" # DevSkim: ignore DS162092 because MobSF is bound only to this ephemeral runner loopback interface.
+          docker run -d --name jestbox-mobsf -p "$MOBSF_LOOPBACK_BIND" \
             -e MOBSF_API_KEY="$API_KEY" \
             -e MOBSF_DOMAIN_MALWARE_SCAN=0 \
             -e MOBSF_VT_ENABLED=0 \
