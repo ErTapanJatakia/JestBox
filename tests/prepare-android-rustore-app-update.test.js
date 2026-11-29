@@ -52,8 +52,8 @@ test("RuStore App Update preparation rejects a deceptive RuStore-like repository
       join(root, "android/build.gradle"),
       'allprojects { repositories { maven { url "https://nexus-external.rustore.ru.attacker.invalid/repository/maven-rustore-exposed" } } }'
     );
-    await writeFile(join(root, "android/app/build.gradle"), "dependencies {\\n}\\n");
-    await writeFile(join(java, "MainActivity.java"), "package com.jestbox.app;\\nimport com.getcapacitor.BridgeActivity;\\npublic class MainActivity extends BridgeActivity {\\n}\\n");
+    await writeFile(join(root, "android/app/build.gradle"), "dependencies {\n}\n");
+    await writeFile(join(java, "MainActivity.java"), "package com.jestbox.app;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {\n}\n");
     const result = spawnSync(process.execPath, [script.pathname], { cwd: root, encoding: "utf8" });
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /Unexpected RuStore-like Maven repository URL/);
