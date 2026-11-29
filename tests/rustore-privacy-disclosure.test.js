@@ -34,6 +34,7 @@ test("app-facing privacy claims do not promise zero tracking while the SDK revie
   assert.match(notice, /pending licence verification/i);
   assert.match(notice, /Analytics 10\.5\.0/);
   assert.match(notice, /Metrics 10\.5\.2/);
+  assert.match(notice, /does not establish the licence of the separately distributed SDK artifacts/i);
   const readiness = await readFile("docs/JESTBOX-V2-READINESS.md", "utf8");
   assert.match(readiness, /Release decision: BLOCKED/);
 });
