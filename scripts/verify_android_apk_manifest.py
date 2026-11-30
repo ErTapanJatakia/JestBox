@@ -22,6 +22,14 @@ EXPECTED_APK_RELATIVE_PATHS = {
 }
 MIN_SAFE_TARGET_SDK = 28
 
+# Narrow, permission-verified AndroidX framework integrations. These are not
+# blanket exceptions: the exact component must retain its exact platform
+# permission in the packaged APK.
+REVIEWED_EXPORTED_COMPONENTS = {
+    ("service", "androidx.work.impl.background.systemjob.SystemJobService"): "android.permission.BIND_JOB_SERVICE",
+    ("receiver", "androidx.work.impl.diagnostics.DiagnosticsReceiver"): "android.permission.DUMP",
+}
+
 SENSITIVE_PERMISSIONS = {
     "android.permission.READ_SMS",
     "android.permission.RECEIVE_SMS",
@@ -151,7 +159,25 @@ def verify_manifest(xml_text: str) -> dict:
         )
     if launcher_components[0][2] != "true":
         raise VerificationError("The sole launcher component must be exported for Android launch.")
-    unexpected_exports = [item for item in exported_true if not item[2]]
+    reviewed_exports = []
+    unexpected_exports = []
+    for item in exported_true:
+        kind, name, is_launcher = item
+        if is_launcher:
+            continue
+        element = next(
+            node for node in application.iter()
+            if node.tag == kind and android_attr(node, "name") == name
+        )
+        required_permission = REVIEWED_EXPORTED_COMPONENTS.get((kind, name))
+        if required_permission and android_attr(element, "permission") == required_permission:
+            reviewed_exports.append({
+                "type": kind,
+                "name": name,
+                "requiredPermission": required_permission,
+            })
+        else:
+            unexpected_exports.append(item)
     if unexpected_exports:
         details = []
         for kind, name, _ in unexpected_exports:
@@ -195,6 +221,7 @@ def verify_manifest(xml_text: str) -> dict:
         "networkSecurityConfig": network_config or "not declared",
         "launcher": {"type": launcher_components[0][0], "name": launcher_components[0][1]},
         "components": components,
+        "reviewedExportedComponents": reviewed_exports,
         "declaredPermissions": permissions,
         "sensitivePermissionReview": "none detected",
         "result": "passed",
