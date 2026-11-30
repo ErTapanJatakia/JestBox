@@ -8,13 +8,14 @@ JestBox integrates RuStore Push SDK **7.6.1** using the Console project ID for p
 - Android 13+ requires runtime `POST_NOTIFICATIONS` permission. Earlier Android versions do not expose this runtime permission.
 - The SDK project ID is a public client configuration value, not a credential.
 - The RuStore service token is a server-side secret. It must never be committed, placed in the APK, or exposed to JavaScript.
-- Push tokens and message payloads are not persisted, logged, or transmitted by this integration.
+- Push tokens and message payloads are not persisted, logged, or transmitted by JestBox.
+- The user can disable notifications in Settings & Superpowers. Opt-out clears the local preference and, if the SDK is initialized, requests deletion of the current SDK token. If token deletion fails, the UI must report that it could not be confirmed; future launches still skip SDK initialization.
 - Data-only payloads are ignored. Notification payloads with notification fields are rendered by the SDK.
 - No joke text, clipboard content, analytics identifiers, or user-entered content is collected.
 
 ## Build integration
 
-`scripts/prepare-android-rustore-push.mjs` runs after Capacitor sync and the Review/App Update preparation scripts. It adds the pinned SDK dependency, trusted Maven repository, project ID metadata, service declaration, native service, and Capacitor permission bridge. It fails closed on an unexpected app ID, lookalike RuStore repository hostname, or conflicting project ID.
+`scripts/prepare-android-rustore-push.mjs` runs after Capacitor sync and the Review/App Update preparation scripts. It adds the pinned SDK dependency, trusted Maven repository, consent-aware Application class, service declaration, native service, and Capacitor permission bridge. It fails closed on an unexpected app ID, lookalike RuStore repository hostname, or conflicting project ID.
 
 The project ID may be overridden for a separate build with `RUSTORE_PUSH_PROJECT_ID`; do not use a different ID unless the corresponding Console project matches the package name and signing certificate.
 
