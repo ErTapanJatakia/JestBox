@@ -103,7 +103,7 @@ jobs:
               echo "Classes in $artifact:"
               jar tf "$jar_file" | grep -Ei 'RuStoreMessagingService|RemoteMessage|PushClientException|RuStorePushClient|DefaultLogger' || true
             fi
-          done < <(find "$HOME/.gradle/caches/modules-2/files-2.1/ru.rustore.sdk" -type f \\( -name '*.jar' -o -name '*.aar' \\) -print 2>/dev/null | sort)
+          done < <(find "$HOME/.gradle/caches/modules-2/files-2.1/ru.rustore.sdk" -type f \( -name '*.jar' -o -name '*.aar' \\) -print 2>/dev/null | sort)
           echo "Java compile exit status: $compile_status"
           exit 0
       - name: Assemble debug APK
