@@ -59,7 +59,7 @@ Perform the following on a compatible physical Android device with a build signe
 
 1. Fresh install and offline joke browsing, language selection, theme and accessibility preferences.
 2. Review flow: expected graceful no-op when RuStore is unavailable, outdated or the user is not signed in; no app interruption.
-3. Flexible update: available update, user confirmation, defer/resume, download completion and explicit completion; verify no immediate/silent update path is invoked.
+3. App Update feature: implement the Settings & Superpowers update control and JavaScript bridge wiring; then test available update, user confirmation, defer/resume, download completion and explicit FLEXIBLE completion. Verify no SILENT or IMMEDIATE path is invoked.
 4. Push: no SDK initialization or permission prompt before opt-in; opt-in permission behavior on Android 13+; restart initialization; revoked permission; opt-out and retry behavior when token deletion fails.
 5. Distributor absent/present behavior and a controlled end-to-end notification test, if a sender/Console test facility is available.
 6. Regression of offline functionality and existing joke collections.
@@ -68,12 +68,13 @@ A debug or unsigned APK cannot establish production-signature compatibility with
 
 ## Remaining release sequence
 
-1. Run packaged-manifest validation against the frozen main-source candidate and preserve its report.
-2. Complete physical-device acceptance.
-3. Freeze exact source SHA, APK, SBOM, manifest report, provenance, privacy notice and test evidence.
-4. Use the existing protected production-signing workflow and approval checkpoint.
-5. Verify the signed APK and its certificate identity, checksum, alignment, manifest and signed-APK-bound SBOM.
-6. Obtain separate explicit authorization before RuStore upload, moderation submission or publication.
+1. Complete the App Update user-facing control and bridge wiring; this is remaining product implementation, not a privacy hold.
+2. Run packaged-manifest validation against the frozen main-source candidate and preserve its report.
+3. Complete physical-device acceptance.
+4. Freeze exact source SHA, APK, SBOM, manifest report, provenance, privacy notice and test evidence.
+5. Use the existing protected production-signing workflow and approval checkpoint.
+6. Verify the signed APK and its certificate identity, checksum, alignment, manifest and signed-APK-bound SBOM.
+7. Obtain separate explicit authorization before RuStore upload, moderation submission or publication.
 
 ## Explicit boundaries
 
