@@ -51,8 +51,8 @@ test("RuStore Push preparation is idempotent and adds SDK, service, manually con
     assert.match(manifest, /android:name=".JestBoxApplication"/);
     assert.doesNotMatch(manifest, /ru\.rustore\.sdk\.pushclient\.project_id/);
     assert.ok(manifest.includes("android.permission.POST_NOTIFICATIONS"));
-    assert.match(manifest, /com\\.vk\\.push\\.core\\.deviceid\\.contentprovider\\.VkpnsDeviceIdContentProvider" tools:node="remove"/);
-    assert.match(manifest, /ru\\.rustore\\.sdk\\.pushclient\\.internal\\.arbiter\\.ArbiterBroadcastReceiver" tools:node="remove"/);
+    assert.match(manifest, /com\.vk\.push\.core\.deviceid\.contentprovider\.VkpnsDeviceIdContentProvider" tools:node="remove"/);
+    assert.match(manifest, /ru\.rustore\.sdk\.pushclient\.internal\.arbiter\.ArbiterBroadcastReceiver" tools:node="remove"/);
     assert.match(service, /extends RuStoreMessagingService/);
     assert.equal((activity.match(/registerPlugin\(RuStorePushPlugin.class\)/g) || []).length, 1);
     assert.match(plugin, /requestNotificationPermission/);
