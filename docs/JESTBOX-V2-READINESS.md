@@ -1,7 +1,10 @@
 # JestBox v2 — Readiness and Integration Plan
 
-**Status:** RuStore Review SDK 10.5.2 implementation validated in PR #129; App Update is the next planned integration  
-**Assessment date:** 29 November 2026  
+> **Historical planning snapshot — superseded 30 November 2026.** The Review, App Update and Push integrations have since advanced. Current implementation status and decisions are maintained in [JESTBOX-V2-RELEASE-ACCEPTANCE.md](JESTBOX-V2-RELEASE-ACCEPTANCE.md) and [RUSTORE-SDK-INTEGRATION-DECISIONS.md](RUSTORE-SDK-INTEGRATION-DECISIONS.md). Do not use the older proposed sequence or privacy gates below as current blockers. Continue v2 product implementation; record known SDK behavior proportionately and revisit only on material new evidence or changed data flows.
+
+
+**Status:** Historical plan; see the current release acceptance tracker for live implementation status  
+**Assessment date:** 29 November 2026 (historical snapshot; superseded 30 November 2026)  
 **Published baseline:** `com.jestbox.app`, version `1.1`, versionCode `2`
 
 ## 1. Purpose and guardrails
