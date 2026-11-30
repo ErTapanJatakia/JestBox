@@ -48,14 +48,14 @@ if (!appGradle.includes("ru.rustore.sdk:pushclient:7.6.1")) {
 
 const appTag = /<application\b[^>]*>/s;
 if (!appTag.test(manifest)) throw new Error("Android manifest application element missing.");
-if (manifest.includes("ru.rustore.sdk.pushclient.project_id") &&
-    !manifest.includes(`android:value="${projectId}"`)) {
-  throw new Error("Existing RuStore Push project ID differs; refusing to overwrite.");
-}
-if (!manifest.includes("ru.rustore.sdk.pushclient.project_id")) {
-  manifest = manifest.replace(appTag, match =>
-    `${match}\n        <meta-data android:name="ru.rustore.sdk.pushclient.project_id" android:value="${projectId}" />`);
-}
+// Do not use SDK manifest auto-initialization: it bypasses JestBox's explicit opt-in.
+manifest = manifest.replace(/\s*<meta-data\s+android:name="ru\.rustore\.sdk\.pushclient\.project_id"[^>]*\/>/g, "");
+manifest = manifest.replace(appTag, match => {
+  if (/\bandroid:name=/.test(match)) {
+    return match.replace(/android:name="[^"]*"/, 'android:name=".JestBoxApplication"');
+  }
+  return match.replace(/>$/, ' android:name=".JestBoxApplication">');
+});
 if (!manifest.includes("JestBoxPushMessagingService")) {
   manifest = manifest.replace(
     /<\/application>/,
@@ -68,7 +68,8 @@ if (!manifest.includes("xmlns:tools=")) {
 if (!manifest.includes("android.permission.POST_NOTIFICATIONS")) {
   manifest = manifest.replace(/<application\b/, '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application');
 }
-if (!manifest.includes(`android:value="${projectId}"`) ||
+if (manifest.includes("ru.rustore.sdk.pushclient.project_id") ||
+    !manifest.includes('android:name=".JestBoxApplication"') ||
     !manifest.includes("ru.rustore.sdk.pushclient.MESSAGING_EVENT") ||
     !manifest.includes("android.permission.POST_NOTIFICATIONS")) {
   throw new Error("RuStore Push manifest invariants failed.");
@@ -107,10 +108,11 @@ const targetDir = resolve(javaRoot, ...packageParts);
 await mkdir(targetDir, { recursive: true });
 await cp(resolve(sourceDir, "JestBoxPushMessagingService.java"), resolve(targetDir, "JestBoxPushMessagingService.java"));
 await cp(resolve(sourceDir, "RuStorePushPlugin.java"), resolve(targetDir, "RuStorePushPlugin.java"));
+await cp(resolve(sourceDir, "JestBoxApplication.java"), resolve(targetDir, "JestBoxApplication.java"));
 await Promise.all([
   writeFile(rootGradlePath, rootGradle),
   writeFile(appGradlePath, appGradle),
   writeFile(manifestPath, manifest),
   writeFile(activities[0], activity)
 ]);
-console.log("RuStore Push SDK 7.6.1, project ID, messaging service, and explicit notification permission bridge prepared.");
+console.log("RuStore Push SDK 7.6.1, consent-gated Application initialization, messaging service, and notification permission bridge prepared.");
