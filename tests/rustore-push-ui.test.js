@@ -13,6 +13,10 @@ test("push notifications have a visible opt-in control localized for all support
   for (const locale of locales) {
     assert.match(script, new RegExp('"' + locale + '"\\s*:\\s*\\{[^}]*enable:', "s"), locale);
   }
+  const bridge = await readFile("share-bridge.entry.js", "utf8");
+  assert.match(bridge, /registerPlugin\("RuStorePush"\)/);
+  assert.match(bridge, /window.JestBoxNativePush/);
+  assert.match(script, /window.JestBoxNativePush/);
   assert.match(script, /requestNotificationPermission\(\)/);
   assert.match(script, /disableNotifications\(\)/);
   assert.match(script, /push-disable-button/);
