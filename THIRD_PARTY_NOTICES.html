@@ -95,6 +95,21 @@ PERFORMANCE OF THIS SOFTWARE.</pre>
 <p>Playwright and Playwright Core are Apache-2.0 licensed Microsoft projects used by JestBox's isolated tablet-browser validation tooling. They were not found in the inspected Android debug or unsigned release APKs. Their upstream LICENSE, NOTICE, and package-specific third-party notices are retained in the repository's <a href="https://github.com/ErTapanJatakia/JestBox/blob/main/THIRD_PARTY_NOTICES.md">full third-party notice record</a>.</p>
 <p>These notices are provided for attribution and licence compliance. They do not imply that every dependency listed in a lockfile is included in every release artefact.</p>
 <a class="home" href="../index.html">← JestBox</a>
-<h2>RuStore Reviews &amp; Ratings SDK — pending licence verification</h2>
-<p>The current Android v2 candidate includes RuStore Review 10.5.2 and transitive modules Activity Launcher 10.5.2, Analytics 10.5.0, Core 10.5.0, Metrics 10.5.2, and Reactive 10.5.0. The candidate SBOM contains no declared licence metadata for these six modules. None of the six Maven POMs contains a licence declaration, and no LICENSE, NOTICE, or COPYING files were found in the six inspected AAR archives; the MIT licence on RuStore's sample application does not establish the licence of the separately distributed SDK artifacts. Their licence terms and required attribution must be obtained from RuStore. This notice is not a complete attribution record for a build containing the Review SDK; that build is not approved for public release until the required licence and notice information is obtained and added here.</p>
+<h2>RuStore Android SDKs — licence verification pending</h2>
+<p>The Android v2 candidate includes the following RuStore runtime SDK modules, as identified by the canonical-main CycloneDX 1.6 runtime SBOM and dependency provenance:</p>
+<ul>
+<li>Reviews &amp; Ratings: <code>ru.rustore.sdk:review:10.5.2</code></li>
+<li>Activity Launcher: <code>ru.rustore.sdk:activitylauncher:10.5.2</code></li>
+<li>Analytics: <code>ru.rustore.sdk:analytics:10.5.0</code></li>
+<li>Core: <code>ru.rustore.sdk:core:10.5.0</code></li>
+<li>Metrics: <code>ru.rustore.sdk:metrics:10.5.2</code></li>
+<li>Reactive: <code>ru.rustore.sdk:reactive:10.5.0</code></li>
+<li>App Update: <code>ru.rustore.sdk:appupdate:10.5.2</code></li>
+<li>Push Common: <code>ru.rustore.sdk:push-common:7.6.1</code></li>
+<li>Push Core: <code>ru.rustore.sdk:push-core:7.6.1</code></li>
+<li>Push Client: <code>ru.rustore.sdk:pushclient:7.6.1</code></li>
+</ul>
+<p>The canonical-main SBOM identifies these ten RuStore modules without declared licence metadata. The inspected version-specific Maven POMs contain no licence declarations, and the corresponding AAR archive scan found no embedded LICENSE, NOTICE, or COPYING files. The MIT licence of a RuStore sample application does not establish the licence of these separately distributed SDK artifacts. JestBox therefore does not assign an SPDX licence or reproduce an unverified licence text for these SDKs.</p>
+<p><strong>Release status:</strong> The applicable SDK licence terms, redistribution conditions, and required attribution must be confirmed with RuStore and recorded here before public distribution. This is an outstanding release gate; this page is not a complete attribution record for a build containing the listed SDK modules. Do not treat successful build, SBOM, or provenance validation as licence clearance.</p>
+<p>Relevant vendor references: <a href="https://www.rustore.ru/help/en/sdk/reviews-ratings/kotlin-java/10-5-2">Reviews &amp; Ratings 10.5.2</a>, <a href="https://www.rustore.ru/help/en/sdk/updates/kotlin-java/10-5-2">App Update 10.5.2</a>, and <a href="https://www.rustore.ru/help/legal/devs/developers-agreement">RuStore developer agreement</a>.</p>
 </main></body></html>
