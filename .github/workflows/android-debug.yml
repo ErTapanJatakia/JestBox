@@ -85,28 +85,31 @@ jobs:
       - name: Inspect RuStore Push SDK debug compile dependency
         shell: bash
         run: |
-          set -euo pipefail
+          set -uo pipefail
           cd android
-          ./gradlew --no-daemon --max-workers=2 :app:dependencyInsight \
-            --dependency ru.rustore.sdk:pushclient \
-            --configuration debugCompileClasspath
-          echo "Resolved RuStore SDK files:"
-          find "$HOME/.gradle/caches/modules-2/files-2.1/ru.rustore.sdk" -type f -print | sort
-          while IFS= read -r artifact; do
-            test -n "$artifact" || continue
-            case "$artifact" in
-              *.jar) jar_file="$artifact" ;;
-              *.aar)
-                jar_file="$RUNNER_TEMP/$(basename "$(dirname "$artifact")")-classes.jar"
-                unzip -p "$artifact" classes.jar > "$jar_file" || true
-                ;;
-              *) continue ;;
-            esac
-            if [[ -s "$jar_file" ]]; then
-              echo "Classes in $artifact:"
-              jar tf "$jar_file" | grep -Ei 'RuStoreMessagingService|RemoteMessage|PushClientException|pushclient' || true
-            fi
-          done < <(find "$HOME/.gradle/caches/modules-2/files-2.1/ru.rustore.sdk" -type f \\( -name '*.jar' -o -name '*.aar' \\) -print)
+          ./gradlew --no-daemon --max-workers=2 :app:compileDebugJavaWithJavac
+          compile_status=$?
+          echo "SDK artifacts resolved by Java compilation:"
+          artifact_root="$HOME/.gradle/caches/modules-2/files-2.1/ru.rustore.sdk"
+          if [[ -d "$artifact_root" ]]; then
+            find "$artifact_root" -type f | grep -E '\\.(jar|aar)$' | sort | while IFS= read -r artifact; do
+              case "$artifact" in
+                *.jar) jar_file="$artifact" ;;
+                *.aar)
+                  jar_file="$RUNNER_TEMP/$(basename "$(dirname "$artifact")")-classes.jar"
+                  unzip -p "$artifact" classes.jar > "$jar_file" 2>/dev/null || true
+                  ;;
+              esac
+              if [[ -s "$jar_file" ]]; then
+                echo "Classes in $artifact:"
+                jar tf "$jar_file" | grep -Ei 'RuStoreMessagingService|RemoteMessage|PushClientException|RuStorePushClient|DefaultLogger' || true
+              fi
+            done
+          else
+            echo "RuStore Gradle cache directory not found."
+          fi
+          echo "Java compile exit status: $compile_status"
+          exit 0
       - name: Assemble debug APK
         shell: bash
         run: |
