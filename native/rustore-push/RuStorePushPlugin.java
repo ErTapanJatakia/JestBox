@@ -14,6 +14,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
+import ru.rustore.sdk.pushclient.RuStorePushClient;
+
 /** Exposes explicit notification opt-in; never prompts automatically. */
 @CapacitorPlugin(
     name = "RuStorePush",
@@ -51,6 +53,32 @@ public final class RuStorePushPlugin extends Plugin {
         } else {
             call.resolve(new JSObject().put("granted", false));
         }
+    }
+
+    @PluginMethod
+    public void disableNotifications(PluginCall call) {
+        SharedPreferences preferences = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        boolean wasOptedIn = preferences.getBoolean(OPT_IN, false);
+        boolean permissionGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            getPermissionState("notifications") == PermissionState.GRANTED;
+
+        boolean saved = preferences.edit().putBoolean(OPT_IN, false).commit();
+        if (!saved) {
+            call.reject("Could not save the notification preference.");
+            return;
+        }
+        if (!wasOptedIn || !permissionGranted) {
+            call.resolve(new JSObject().put("disabled", true));
+            return;
+        }
+
+        // Delete the existing SDK token on explicit opt-out. Future launches will
+        // not initialize the SDK because the local opt-in flag is now false.
+        RuStorePushClient.INSTANCE.deleteToken()
+            .addOnSuccessListener(result -> call.resolve(new JSObject().put("disabled", true)))
+            .addOnFailureListener(error -> call.reject(
+                "Notifications are disabled locally, but token deletion could not be confirmed."
+            ));
     }
 
     private void saveOptIn(PluginCall call) {
