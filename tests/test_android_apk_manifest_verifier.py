@@ -87,6 +87,46 @@ class PackagedApkManifestVerifierTests(unittest.TestCase):
         with self.assertRaisesRegex(VerificationError, "Unexpected exported"):
             verify_manifest(manifest(components=components))
 
+    def test_accepts_only_exact_androidx_components_with_required_platform_permissions(self):
+        components = """
+          <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+              <action android:name="android.intent.action.MAIN" />
+              <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+          </activity>
+          <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="false" />
+          <service android:name="androidx.work.impl.background.systemjob.SystemJobService"
+            android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE" />
+          <receiver android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+            android:exported="true" android:permission="android.permission.DUMP" />
+        """
+        result = verify_manifest(manifest(components=components))
+        self.assertEqual(
+            {item["name"]: item["requiredPermission"] for item in result["reviewedExportedComponents"]},
+            {
+                "androidx.work.impl.background.systemjob.SystemJobService": "android.permission.BIND_JOB_SERVICE",
+                "androidx.work.impl.diagnostics.DiagnosticsReceiver": "android.permission.DUMP",
+            },
+        )
+
+    def test_rejects_androidx_exported_component_without_exact_platform_permission(self):
+        components = """
+          <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+              <action android:name="android.intent.action.MAIN" />
+              <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+          </activity>
+          <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="false" />
+          <service android:name="androidx.work.impl.background.systemjob.SystemJobService"
+            android:exported="true" />
+        """
+        with self.assertRaisesRegex(VerificationError, "Unexpected exported"):
+            verify_manifest(manifest(components=components))
+
     def test_requires_explicit_exported_value_for_components(self):
         components = """
           <activity android:name=".MainActivity" android:exported="true">
