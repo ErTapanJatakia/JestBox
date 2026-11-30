@@ -33,7 +33,8 @@ public final class RuStorePushPlugin extends Plugin {
             getPermissionState("notifications") == PermissionState.GRANTED;
         boolean optedIn = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean(OPT_IN, false);
-        call.resolve(new JSObject().put("granted", osGranted && optedIn));
+        call.resolve(new JSObject().put("granted", osGranted && optedIn)
+            .put("initialized", JestBoxApplication.pushInitialized));
     }
 
     @PluginMethod
@@ -58,16 +59,12 @@ public final class RuStorePushPlugin extends Plugin {
     @PluginMethod
     public void disableNotifications(PluginCall call) {
         SharedPreferences preferences = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        boolean wasOptedIn = preferences.getBoolean(OPT_IN, false);
-        boolean permissionGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            getPermissionState("notifications") == PermissionState.GRANTED;
-
         boolean saved = preferences.edit().putBoolean(OPT_IN, false).commit();
         if (!saved) {
             call.reject("Could not save the notification preference.");
             return;
         }
-        if (!wasOptedIn || !permissionGranted || !JestBoxApplication.pushInitialized) {
+        if (!JestBoxApplication.pushInitialized) {
             call.resolve(new JSObject().put("disabled", true));
             return;
         }
@@ -75,7 +72,10 @@ public final class RuStorePushPlugin extends Plugin {
         // Delete the existing SDK token on explicit opt-out. Future launches will
         // not initialize the SDK because the local opt-in flag is now false.
         RuStorePushClient.INSTANCE.deleteToken()
-            .addOnSuccessListener(result -> call.resolve(new JSObject().put("disabled", true)))
+            .addOnSuccessListener(result -> {
+                JestBoxApplication.pushInitialized = false;
+                call.resolve(new JSObject().put("disabled", true));
+            })
             .addOnFailureListener(error -> call.reject(
                 "Notifications are disabled locally, but token deletion could not be confirmed."
             ));
