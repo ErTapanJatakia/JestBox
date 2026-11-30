@@ -37,8 +37,8 @@ public final class RuStoreAppUpdatePlugin extends Plugin {
                     boolean available = info.getUpdateAvailability() == UpdateAvailability.UPDATE_AVAILABLE;
                     call.resolve(new JSObject()
                         .put("available", available)
-                        .put("updateAvailability", info.getUpdateAvailability())
-                        .put("installStatus", info.getInstallStatus()));
+                        .put("updateAvailability", String.valueOf(info.getUpdateAvailability()))
+                        .put("installStatus", String.valueOf(info.getInstallStatus())));
                 })
                 .addOnFailureListener(error -> {
                     pendingInfo = null;
