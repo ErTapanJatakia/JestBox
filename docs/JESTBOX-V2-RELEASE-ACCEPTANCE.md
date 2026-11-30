@@ -1,13 +1,13 @@
 # JestBox v2 — Release acceptance tracker
 
 **Assessment date:** 30 November 2026  
-**Canonical source:** `main` at `8c5b725ad16e47419c399980a3ae2bc8abab4ca1`  
+**Canonical source at this documentation update:** `main` at `bb9c917f473ccd4e4718aadcc68da4d5efd3c2af`  
 **Target:** `com.jestbox.app`, version `1.2`, versionCode `3`
 
 ## Current verified position
 
-- PR #142 and PR #143 are merged; no open PRs were reported in the latest repository refresh.
-- The latest main commit check-run snapshot contains 19/19 successful checks.
+- PR #145 and documentation PR #146 are merged. PR #147 adds the Settings & Superpowers App Update controls, localized UI and native bridge wiring; it is open and awaiting its CI checks.
+- On the current main SHA, 11 completed workflows have passed; Android debug, OWASP ZAP and the main push workflow were still running at the latest refresh. This is not yet a final main-branch snapshot.
 - Unsigned release candidate run #46371367039 succeeded on the prior main source SHA `427dd24187940ad473a5496d9ba63ee6658677dc`.
 - Canonical-main SBOM run #46373862112 succeeded on `8c5b725ad16e47419c399980a3ae2bc8abab4ca1`.
 - The SBOM binding reports APK SHA-256 `967d39cd7d19b4c3858979d6cf6fa45fcbeb87fcfe8bc032317fec596deb232d`, SBOM SHA-256 `6a106c35b1df43107cb88d73f9e33953749c4f9344df6336f3a04e727739ae40`, 115 components and 444 relationships.
@@ -26,17 +26,31 @@ The repository-owned `scripts/verify_android_apk_manifest.py` defines fail-close
 
 **Evidence boundary:** the canonical SBOM workflow run proves release assembly and APK/SBOM binding. It does not, by itself, prove that the manifest verifier was run on the same canonical-main APK. Therefore packaged-manifest acceptance remains open until the release-candidate/manifest-validation workflow is run on the frozen main source and its JSON report is reviewed against the same APK SHA-256.
 
-## Privacy-notice reconciliation
+## SDK integration and privacy documentation decision
 
-The current English and localized privacy notices already describe:
-- offline-first joke browsing and on-device preferences;
-- the RuStore Reviews & Ratings flow and the limits of publicly documented SDK data fields;
-- optional Push opt-in, Android notification permission, push-token handling, and the absence of a server-side sender;
-- general platform-provider processing.
+The integrated RuStore SDKs are retained as product functionality. The following is the engineering assessment based on the resolved dependencies, packaged provenance, bridge implementation and current official versioned documentation. It is not a legal opinion or a claim that every provider-side data field is publicly documented.
 
-The Android app also integrates RuStore App Update SDK 10.5.2 with a FLEXIBLE-only update flow. The current privacy notices do not clearly name this SDK or explain that update availability checks/update hand-off may involve RuStore. The exact technical fields processed by the SDK are not established by the reviewed public guide.
+### App Update SDK 10.5.2
 
-**Required action:** confirm the relevant data processing details with RuStore, then update the canonical privacy policy and all seven localized versions consistently. Until then, do not claim that the privacy notice fully enumerates App Update SDK processing. Do not add unsupported claims about data fields or retention.
+- The native SDK dependency and bridge are integrated. PR #147 adds the Settings & Superpowers update control and JavaScript wiring for user-initiated availability checks, explicit FLEXIBLE start, and explicit completion after download. The feature remains pending merge and physical-device acceptance until PR #147 passes CI and is merged.
+- No startup/background polling, SILENT update, or IMMEDIATE update path is exposed. The user chooses when to check, whether to start the update, and when to complete a downloaded update.
+- The bridge does not attach joke text, clipboard contents, or local display/accessibility preferences to SDK calls.
+- The official guide documents update request, availability, download state and completion, but does not publish a complete provider-side technical data inventory or retention schedule. The eight privacy notices in PR #147 describe the implemented user-facing flow without inventing fields or retention claims.
+
+Official guide: https://www.rustore.ru/help/en/sdk/updates/kotlin-java/10-5-2
+
+### SDK licence and redistribution interpretation
+
+- The inspected RuStore SDK POMs omit Maven `<licenses>` declarations, and the inspected AARs do not contain separate LICENSE/NOTICE/COPYING files. This means the package metadata does not identify an open-source licence; it does not establish that the SDK is unlicensed or that use is prohibited.
+- The MIT licence attached to an example/sample repository does not automatically apply to separately published SDK binaries. JestBox does not classify the RuStore SDK binaries as MIT, Apache-2.0, or another open-source licence.
+- Engineering decision: treat these dependencies as vendor-provided RuStore SDK components, used through the official Maven repository and documented integration model, and bundled only as part of JestBox's Android application. Do not redistribute the SDK AARs as standalone products or relicense them. Preserve the dependency coordinates, versions and provenance in the SBOM/evidence package.
+- No evidence reviewed indicates that the implemented app-bundling pattern is prohibited. The absence of a machine-readable licence field is therefore not treated as a release blocker. This is a documented engineering interpretation, not a vendor-issued legal warranty; revisit only if an actual SDK term, notice, or restriction is discovered.
+
+### Proportionate privacy position
+
+JestBox remains offline-first for its core joke-browsing experience. The app does not operate its own account, advertising, general analytics, or backend service. RuStore SDK network activity is limited to the integrated user-facing review/update/push capabilities and their documented runtime conditions. Do not infer that the SDKs collect no technical data; equally, do not invent undocumented collection. The app's notices describe the known interactions and explicitly avoid unsupported completeness claims.
+
+**Decision:** No additional consent screen, SDK removal, vendor support ticket, or app-work pause is introduced solely because public SDK metadata does not enumerate every provider-side field. Continue the v2 implementation and functional acceptance work. Reassess only if code changes the data flow, a documented SDK term requires a change, or reliable new evidence identifies a material issue.
 
 ## Device acceptance still required
 
@@ -44,7 +58,7 @@ Perform the following on a compatible physical Android device with a build signe
 
 1. Fresh install and offline joke browsing, language selection, theme and accessibility preferences.
 2. Review flow: expected graceful no-op when RuStore is unavailable, outdated or the user is not signed in; no app interruption.
-3. Flexible update: available update, user confirmation, defer/resume, download completion and explicit completion; verify no immediate/silent update path is invoked.
+3. App Update feature: after PR #147 is merged, test user-initiated availability checks, RuStore confirmation, defer/resume, download completion and explicit FLEXIBLE completion. Verify no SILENT or IMMEDIATE path is invoked.
 4. Push: no SDK initialization or permission prompt before opt-in; opt-in permission behavior on Android 13+; restart initialization; revoked permission; opt-out and retry behavior when token deletion fails.
 5. Distributor absent/present behavior and a controlled end-to-end notification test, if a sender/Console test facility is available.
 6. Regression of offline functionality and existing joke collections.
@@ -53,11 +67,11 @@ A debug or unsigned APK cannot establish production-signature compatibility with
 
 ## Remaining release sequence
 
-1. Obtain RuStore SDK licence/redistribution terms and record the authoritative response.
-2. Confirm App Update SDK data processing and update all localized privacy notices consistently.
-3. Run packaged-manifest validation against the frozen main-source candidate and preserve its report.
-4. Complete physical-device acceptance.
-5. Freeze exact source SHA, APK, SBOM, manifest report, provenance, privacy notice and test evidence.
+1. Complete and merge PR #147 after all required checks pass.
+2. Complete physical-device acceptance, including the user-initiated FLEXIBLE update lifecycle.
+3. Run a fresh canonical-main release candidate and packaged-manifest validation; preserve the report.
+4. Run/refresh the canonical-main APK-bound SBOM and RuStore SDK provenance evidence.
+5. Freeze exact source SHA, APK, SBOM, manifest report, provenance, privacy notices and test evidence.
 6. Use the existing protected production-signing workflow and approval checkpoint.
 7. Verify the signed APK and its certificate identity, checksum, alignment, manifest and signed-APK-bound SBOM.
 8. Obtain separate explicit authorization before RuStore upload, moderation submission or publication.
