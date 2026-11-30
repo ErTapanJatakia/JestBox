@@ -21,6 +21,13 @@ EXPECTED_APK_RELATIVE_PATHS = {
     "production-signed": Path("production-signed.apk"),
 }
 MIN_SAFE_TARGET_SDK = 28
+VENDOR_REQUIRED_EXPORTED_SERVICES = {
+    ".JestBoxPushMessagingService": "ru.rustore.sdk.pushclient.MESSAGING_EVENT",
+}
+FORBIDDEN_OPTIONAL_DISTRIBUTOR_COMPONENTS = {
+    "com.vk.push.core.deviceid.contentprovider.VkpnsDeviceIdContentProvider",
+    "ru.rustore.sdk.pushclient.internal.arbiter.ArbiterBroadcastReceiver",
+}
 
 # Narrow, permission-verified AndroidX framework integrations. These are not
 # blanket exceptions: the exact component must retain its exact platform
@@ -145,6 +152,10 @@ def verify_manifest(xml_text: str) -> dict:
             launcher_components.append((component.tag, name, exported))
         if exported == "true":
             exported_true.append((component.tag, name, has_launcher_filter))
+        if name in FORBIDDEN_OPTIONAL_DISTRIBUTOR_COMPONENTS:
+            raise VerificationError(
+                f"Optional VK backup-distributor component {name} must not be packaged."
+            )
         if name == "androidx.profileinstaller.ProfileInstallReceiver":
             profile_receiver_seen = True
             if exported != "false":
@@ -175,6 +186,20 @@ def verify_manifest(xml_text: str) -> dict:
                 "type": kind,
                 "name": name,
                 "requiredPermission": required_permission,
+            })
+            continue
+        required_action = VENDOR_REQUIRED_EXPORTED_SERVICES.get(name) if kind == "service" else None
+        component_actions = [
+            android_attr(action, "name")
+            for intent_filter in element.findall("intent-filter")
+            for action in intent_filter.findall("action")
+        ]
+        if required_action and component_actions == [required_action] and android_attr(element, "permission") is None:
+            reviewed_exports.append({
+                "type": kind,
+                "name": name,
+                "requiredAction": required_action,
+                "justification": "RuStore 7.6.1 documents this exported messaging service as required for push delivery",
             })
         else:
             unexpected_exports.append(item)
