@@ -46,7 +46,7 @@ public final class RuStoreAppUpdatePlugin extends Plugin {
                 });
         } catch (Exception ignored) {
             pendingInfo = null;
-            call.resolve(new JSObject().put("available", false).put("supported", false));
+            call.resolve(new JSObject().put("available", false).put("checkFailed", true));
         }
     }
 
