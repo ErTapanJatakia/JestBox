@@ -270,3 +270,32 @@ The generation script validates the canonical package ID, exact trusted RuStore 
 **Verification boundary:** source integration and CI checks are pending PR validation. Live update behaviour cannot be confirmed by an unsigned/debug build: RuStore requires the package identity and signing certificate to match the app registered in Console, as well as a moderated app and a current/authorised RuStore client. The Console Push Projects configuration remains unresolved and may also affect App Update readiness. No production signing, upload, moderation submission, or publication is part of this implementation.
 
 The official guide documents that a downloaded FLEXIBLE update is completed through `completeUpdate(AppUpdateOptions...FLEXIBLE)`; the SDK does not require an app-controlled silent or forced update path. See https://www.rustore.ru/help/en/sdk/updates/kotlin-java/10-5-2.
+
+
+## 11. V2 release acceptance reconciliation — 30 November 2026
+
+**Canonical main commit:** `8c5b725ad16e47419c399980a3ae2bc8abab4ca1`  
+**Canonical SBOM validation run:** [46373862112](https://github.com/ErTapanJatakia/JestBox/actions/runs/46373862112) — successful  
+**Canonical runtime SBOM:** CycloneDX 1.6; 115 components; 444 relationships; 74 AndroidX components; 14 components without declared licence metadata.  
+**APK SHA-256:** `967d39cd7d19b4c3858979d6cf6fa45fcbeb87fcfe8bc032317fec596deb232d`  
+**SBOM SHA-256:** `6a106c35b1df43107cb88d73f9e33953749c4f9344df6336f3a04e727739ae40`.
+
+The run's binding report matches the APK to source commit, package `com.jestbox.app`, version `1.2`, and versionCode `3`. The APK remains unsigned. The two evidence artifacts are the SBOM validation artifact [15356415182](https://github.com/ErTapanJatakia/JestBox/actions/runs/46373862112/artifacts/15356415182) and SDK provenance artifact [15355159508](https://github.com/ErTapanJatakia/JestBox/actions/runs/46373862112/artifacts/15355159508).
+
+### Privacy disclosure reconciliation
+
+The privacy policy is maintained in the default English file and the en-IN, es-PE, es-ES, ru-RU, hi-IN, ur-IN and ur-PK variants. The Android v2 disclosure now describes RuStore App Update SDK 10.5.2: update availability checks may contact RuStore; only the user-controlled FLEXIBLE flow is used; the app does not force or silently install updates; and the public guide does not enumerate every provider-side technical data field or retention detail. Existing disclosures for Reviews & Ratings and explicit Push opt-in remain in place. No claim is made that JestBox receives review ratings or review text, and no joke text, clipboard contents or local preference history is attached to Review or App Update requests.
+
+### RuStore SDK licence/provenance status
+
+The canonical runtime SBOM and provenance artifact identify ten RuStore runtime modules: Review 10.5.2, Activity Launcher 10.5.2, Analytics 10.5.0, Core 10.5.0, Metrics 10.5.2, Reactive 10.5.0, App Update 10.5.2, Push Common 7.6.1, Push Core 7.6.1 and Push Client 7.6.1. The ten version-specific POMs have no Maven licence declarations, and the inspected AAR archives contain no LICENSE, NOTICE or COPYING entries. No SPDX licence is inferred from the sample application. `THIRD_PARTY_NOTICES.html` now records all ten modules and explicitly marks vendor terms and attribution confirmation as pending. This is not licence clearance; it remains a release gate before public distribution.
+
+### Remaining acceptance gates
+
+1. Obtain and document applicable RuStore SDK terms, redistribution permissions and required attribution.
+2. Reconcile the final packaged Android manifest and store data-category declarations with the privacy policy and the actual app behaviour.
+3. Complete supported-device acceptance, including offline operation, Reviews, FLEXIBLE update and Push opt-in/opt-out. Live store SDK flows require a build identity accepted by RuStore; the current candidate is unsigned.
+4. Freeze the exact source commit, unsigned APK, SBOM and evidence hashes.
+5. Only then use the existing protected production-signing workflow and verify the signed artifact. Signing, RuStore upload, moderation and publication remain separate actions requiring explicit authorization.
+
+The successful canonical SBOM run and green CI establish reproducible build/evidence status; they do not replace vendor licence confirmation, device acceptance, production signing or publication approval.
