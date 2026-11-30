@@ -1,14 +1,14 @@
 # JestBox v2 — Release acceptance tracker
 
-**Assessment date:** 30 November 2026  
-**Canonical source at this documentation update:** `main` at `bb9c917f473ccd4e4718aadcc68da4d5efd3c2af`  
+**Assessment date:** 1 December 2026  
+**Canonical source at this documentation update:** `main` at `a99894651b54b3f38529eefa72bb24abbe96bf48`  
 **Target:** `com.jestbox.app`, version `1.2`, versionCode `3`
 
 ## Current verified position
 
-- PR #145 and documentation PR #146 are merged. PR #147 adds the Settings & Superpowers App Update controls, localized UI and native bridge wiring; it is open and awaiting its CI checks.
-- On the current main SHA, 11 completed workflows have passed; Android debug, OWASP ZAP and the main push workflow were still running at the latest refresh. This is not yet a final main-branch snapshot.
-- Unsigned release candidate run #46371367039 succeeded on the prior main source SHA `427dd24187940ad473a5496d9ba63ee6658677dc`.
+- PR #145, documentation PR #146 and feature PR #147 are merged. PR #147 delivered the Settings & Superpowers App Update controls, localized UI and native bridge wiring.
+- Main-branch Android debug workflow run #46520212632 completed successfully on this exact SHA. Its Android job passed all steps, including debug APK assembly, unsigned release APK assembly, APK configuration verification and packaged-manifest verification. The last enumerated check-run snapshot before this completion was 17 successful and 1 in progress with no failures; the available GitHub integration did not expose a fresh full check-run enumeration after completion.
+- Main-branch Android workflow run #46520212632 assembled an unsigned release APK on `a99894651b54b3f38529eefa72bb24abbe96bf48`; APK size 15,931,268 bytes; SHA-256 `893cdc9ee7ed16f28f6ae90f4bdcfa2665dba8b37d5cb2e26ea39412e1903450`. Packaged configuration and manifest verification passed. The release APK and manifest JSON were produced in the runner workspace but were not included in the retained `jestbox-android-debug` artifact, so the workflow log is the available evidence for this build.
 - Canonical-main SBOM run #46373862112 succeeded on `8c5b725ad16e47419c399980a3ae2bc8abab4ca1`.
 - The SBOM binding reports APK SHA-256 `967d39cd7d19b4c3858979d6cf6fa45fcbeb87fcfe8bc032317fec596deb232d`, SBOM SHA-256 `6a106c35b1df43107cb88d73f9e33953749c4f9344df6336f3a04e727739ae40`, 115 components and 444 relationships.
 - PR #146 validation run #46389074382 also completed successfully on the documentation-only PR head `b5203160555b40ba24740f6ca86c828d33b2c775`: unsigned APK size 15,929,512 bytes; APK SHA-256 `219e786b30b1c5244907d2af159f624e1b5be1262dd17c5ceceab5d35ee9b506`; SBOM SHA-256 `bed8c360fe446e84964cb8cefbed0690e84358215fb369eb646891e656f325de`; 115 components, 444 relationships, 14 without declared licence metadata. The packaged-manifest verifier passed for `com.jestbox.app`, minSdk 29, targetSdk 36 and `allowBackup=false`. Artifacts: SBOM/manifest report #15362890665 and SDK provenance #15363120057. This is PR-run evidence, not canonical-main release evidence, and PR #147 changes the app code, so a fresh candidate is still required after it merges.
@@ -33,7 +33,7 @@ The integrated RuStore SDKs are retained as product functionality. The following
 
 ### App Update SDK 10.5.2
 
-- The native SDK dependency and bridge are integrated. PR #147 adds the Settings & Superpowers update control and JavaScript wiring for user-initiated availability checks, explicit FLEXIBLE start, and explicit completion after download. The feature remains pending merge and physical-device acceptance until PR #147 passes CI and is merged.
+- The native SDK dependency and bridge are integrated. PR #147 adds the Settings & Superpowers update control and JavaScript wiring for user-initiated availability checks, explicit FLEXIBLE start, and explicit completion after download. The feature is merged; physical-device acceptance remains pending.
 - No startup/background polling, SILENT update, or IMMEDIATE update path is exposed. The user chooses when to check, whether to start the update, and when to complete a downloaded update.
 - The bridge does not attach joke text, clipboard contents, or local display/accessibility preferences to SDK calls.
 - The official guide documents update request, availability, download state and completion, but does not publish a complete provider-side technical data inventory or retention schedule. The eight privacy notices in PR #147 describe the implemented user-facing flow without inventing fields or retention claims.
@@ -59,7 +59,7 @@ Perform the following on a compatible physical Android device with a build signe
 
 1. Fresh install and offline joke browsing, language selection, theme and accessibility preferences.
 2. Review flow: expected graceful no-op when RuStore is unavailable, outdated or the user is not signed in; no app interruption.
-3. App Update feature: after PR #147 is merged, test user-initiated availability checks, RuStore confirmation, defer/resume, download completion and explicit FLEXIBLE completion. Verify no SILENT or IMMEDIATE path is invoked.
+3. App Update feature: test user-initiated availability checks, RuStore confirmation, defer/resume, download completion and explicit FLEXIBLE completion. Verify no SILENT or IMMEDIATE path is invoked.
 4. Push: no SDK initialization or permission prompt before opt-in; opt-in permission behavior on Android 13+; restart initialization; revoked permission; opt-out and retry behavior when token deletion fails.
 5. Distributor absent/present behavior and a controlled end-to-end notification test, if a sender/Console test facility is available.
 6. Regression of offline functionality and existing joke collections.
@@ -68,14 +68,13 @@ A debug or unsigned APK cannot establish production-signature compatibility with
 
 ## Remaining release sequence
 
-1. Complete and merge PR #147 after all required checks pass.
-2. Complete physical-device acceptance, including the user-initiated FLEXIBLE update lifecycle.
-3. Run a fresh canonical-main release candidate and packaged-manifest validation; preserve the report.
-4. Run/refresh the canonical-main APK-bound SBOM and RuStore SDK provenance evidence.
-5. Freeze exact source SHA, APK, SBOM, manifest report, provenance, privacy notices and test evidence.
-6. Use the existing protected production-signing workflow and approval checkpoint.
-7. Verify the signed APK and its certificate identity, checksum, alignment, manifest and signed-APK-bound SBOM.
-8. Obtain separate explicit authorization before RuStore upload, moderation submission or publication.
+1. Complete physical-device acceptance, including the user-initiated FLEXIBLE update lifecycle.
+2. Run/refresh the canonical-main APK-bound SBOM and RuStore SDK provenance evidence on the frozen source; the available connector does not expose workflow dispatch, so this run remains pending.
+3. Preserve the unsigned release APK and packaged-manifest report as downloadable candidate evidence from a canonical-main release validation run.
+4. Freeze exact source SHA, APK, SBOM, manifest report, provenance, privacy notices and test evidence.
+5. Use the existing protected production-signing workflow and approval checkpoint.
+6. Verify the signed APK and its certificate identity, checksum, alignment, manifest and signed-APK-bound SBOM.
+7. Obtain separate explicit authorization before RuStore upload, moderation submission or publication.
 
 ## Explicit boundaries
 

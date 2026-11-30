@@ -54,7 +54,7 @@
 - [ ] Inspect browser storage; only the `jestbox.preferences.v1` local preference record may be written by web app logic. Confirm its contents and that they are not transmitted or synced by JestBox code.
 - [ ] Keep an accurate runtime SDK/version/provenance inventory and describe known SDK interactions in the privacy notices. Do not invent technical fields, recipients, or retention periods that vendor documentation does not disclose.
 - [ ] Apply any explicit-consent requirement when the actual implemented data flow or authoritative applicable terms establish that it is required. Do not infer a new consent screen solely from an SDK being present or from an undocumented assumption about technical metadata.
-- [ ] Confirm no first-party account, advertising, or general-purpose analytics feature is present; validate the actual user-facing review/update flows. PR #147 adds the Settings & Superpowers App Update control and JavaScript bridge wiring; after merge, exercise the full FLEXIBLE lifecycle on a compatible RuStore device.
+- [ ] Confirm no first-party account, advertising, or general-purpose analytics feature is present; validate the actual user-facing review/update flows. PR #147 is merged and adds the Settings & Superpowers App Update control and JavaScript bridge wiring; exercise the full FLEXIBLE lifecycle on a compatible RuStore device.
 - [ ] Confirm the app does not read existing clipboard contents.
 - [ ] Confirm sharing is initiated only after an explicit user action and the user chooses the destination app.
 - [ ] Review Android manifest permissions, packaged dependencies, and native plugin list.
