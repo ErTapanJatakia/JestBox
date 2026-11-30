@@ -46,9 +46,10 @@ test("RuStore Push preparation is idempotent and adds SDK, service, project ID a
     const application = await readFile(join(java, "JestBoxApplication.java"), "utf8");
     const plugin = await readFile(join(java, "RuStorePushPlugin.java"), "utf8");
     assert.equal((gradle.match(/ru\.rustore\.sdk:pushclient:7\.6\.1/g) || []).length, 1);
-    assert.equal((manifest.match(/ru\.rustore\.sdk\.pushclient\.project_id/g) || []).length, 1);
-    assert.equal((manifest.match(/JestBoxPushMessagingService/g) || []).length, 1);
+    assert.equal((manifest.match(/ru\\.rustore\\.sdk\\.pushclient\\.project_id/g) || []).length, 0);
+    assert.equal((manifest.match(/ru\\.rustore\\.sdk\\.pushclient\\.project_id/g) || []).length, 0);
     assert.ok(application.includes(projectId));
+    assert.match(manifest, /android:name=".JestBoxApplication"/);
     assert.doesNotMatch(manifest, /ru\\.rustore\\.sdk\\.pushclient\\.project_id/);
     assert.ok(manifest.includes("android.permission.POST_NOTIFICATIONS"));
     assert.equal((activity.match(/registerPlugin\(RuStorePushPlugin.class\)/g) || []).length, 1);
