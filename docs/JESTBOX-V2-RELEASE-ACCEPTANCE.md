@@ -1,7 +1,7 @@
 # JestBox v2 — Release acceptance tracker
 
 **Assessment date:** 1 December 2026  
-**Canonical source at this documentation update:** `main` at `a99894651b54b3f38529eefa72bb24abbe96bf48`  
+**Canonical source at this documentation update:** `main` at `f6f4f6136bcf3296d4b705a4a85b9dd7f73ed429`  
 **Target:** `com.jestbox.app`, version `1.2`, versionCode `3`
 
 ## Current verified position
@@ -13,6 +13,14 @@
 - The SBOM binding reports APK SHA-256 `967d39cd7d19b4c3858979d6cf6fa45fcbeb87fcfe8bc032317fec596deb232d`, SBOM SHA-256 `6a106c35b1df43107cb88d73f9e33953749c4f9344df6336f3a04e727739ae40`, 115 components and 444 relationships.
 - PR #146 validation run #46389074382 also completed successfully on the documentation-only PR head `b5203160555b40ba24740f6ca86c828d33b2c775`: unsigned APK size 15,929,512 bytes; APK SHA-256 `219e786b30b1c5244907d2af159f624e1b5be1262dd17c5ceceab5d35ee9b506`; SBOM SHA-256 `bed8c360fe446e84964cb8cefbed0690e84358215fb369eb646891e656f325de`; 115 components, 444 relationships, 14 without declared licence metadata. The packaged-manifest verifier passed for `com.jestbox.app`, minSdk 29, targetSdk 36 and `allowBackup=false`. Artifacts: SBOM/manifest report #15362890665 and SDK provenance #15363120057. This is PR-run evidence, not canonical-main release evidence, and PR #147 changes the app code, so a fresh candidate is still required after it merges.
 - The canonical SBOM run collected RuStore SDK provenance. The separate licence register records what is and is not established.
+
+## Post-merge main-branch evidence — 1 December 2026
+
+- PR #148 was merged by squash as commit `f6f4f6136bcf3296d4b705a4a85b9dd7f73ed429`.
+- The exact merge commit completed **17/17 GitHub check runs successfully**, with zero failures or pending checks. The post-merge Android debug build, dependency-free validation, source SBOM inventory, tablet validation and other configured workflows passed.
+- Android debug workflow run #46525219152 succeeded and retained the `jestbox-android-debug` artifact (#15430091348; expires 3 December 2026). The workflow also assembled and validated an unsigned release APK in its runner workspace, but the retained artifact is the debug APK; do not treat it as a production-signed release candidate.
+- Source SBOM workflow run #46525220001 succeeded and retained `jestbox-source-sbom` artifact (#15429865343; expires 30 December 2026). This is a source inventory, not an APK-bound runtime SBOM.
+- **Still outstanding on this exact canonical main commit:** a retained unsigned release APK plus same-APK packaged-manifest report, APK-bound CycloneDX runtime SBOM and refreshed RuStore SDK provenance. Earlier PR-head evidence remains useful historical validation, but is not a substitute for the final frozen-main evidence package.
 
 ## Permissions and packaged-manifest acceptance
 
