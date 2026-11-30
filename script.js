@@ -209,32 +209,34 @@ const secureRandomIndex=globalThis.JestBoxRandomIndex;
 function show(mode="daily"){const a=list().filter(j=>cat()==="all"||(Array.isArray(j[0])?j[0]:[j[0]]).includes(cat()));if(!a.length){$("#joke-heading").textContent="";return}let i=mode==="daily"?Math.floor((Math.floor(Date.now()/86400000)+locale.length)%a.length):secureRandomIndex(a.length);if(a.length>1&&a[i]===current)i=(i+1)%a.length;current=a[i];$("#daily-label").textContent=mode==="daily"?t().daily:t().random;$("#joke-heading").textContent=current[1];const assigned=Array.isArray(current[0])?current[0]:[current[0]];$("#joke-category").textContent=assigned.map(id=>t().cats[CATEGORY_IDS(locale).indexOf(id)]).filter(Boolean).join(" · ")}
 function localizeThemes(){document.querySelectorAll(".theme-choice").forEach((b,i)=>{b.textContent=THEME_NAMES[locale][i];b.setAttribute("aria-label",THEME_NAMES[locale][i])})}
 const PUSH_UI={
-"en-US":{title:"Notifications",description:"Enable notifications only if you want to receive optional JestBox updates. You can change Android notification permission in system settings.",enable:"Enable notifications",enabled:"Notifications enabled on this device.",denied:"Permission not granted. You can try again or change it in Android settings.",unavailable:"Notification controls are available in the Android app."},
-"es-PE":{title:"Notificaciones",description:"Activa las notificaciones solo si deseas recibir novedades opcionales de JestBox. Puedes cambiar el permiso en los ajustes de Android.",enable:"Activar notificaciones",enabled:"Notificaciones activadas en este dispositivo.",denied:"No se concedió el permiso. Puedes intentarlo de nuevo o cambiarlo en los ajustes de Android.",unavailable:"Los controles de notificaciones están disponibles en la aplicación Android."},
-"ru-RU":{title:"Уведомления",description:"Включайте уведомления, только если хотите получать необязательные новости JestBox. Разрешение можно изменить в настройках Android.",enable:"Включить уведомления",enabled:"Уведомления включены на этом устройстве.",denied:"Разрешение не предоставлено. Попробуйте снова или измените его в настройках Android.",unavailable:"Настройки уведомлений доступны в приложении для Android."},
-"es-ES":{title:"Notificaciones",description:"Activa las notificaciones solo si quieres recibir novedades opcionales de JestBox. Puedes cambiar el permiso en los ajustes de Android.",enable:"Activar notificaciones",enabled:"Notificaciones activadas en este dispositivo.",denied:"No se ha concedido el permiso. Puedes intentarlo de nuevo o cambiarlo en los ajustes de Android.",unavailable:"Los controles de notificaciones están disponibles en la aplicación Android."},
-"en-IN":{title:"Notifications",description:"Enable notifications only if you want optional JestBox updates. You can change Android notification permission in system settings.",enable:"Enable notifications",enabled:"Notifications enabled on this device.",denied:"Permission not granted. Try again or change it in Android settings.",unavailable:"Notification controls are available in the Android app."},
-"hi-IN":{title:"सूचनाएँ",description:"JestBox के वैकल्पिक अपडेट पाने के लिए ही सूचनाएँ चालू करें। Android की सेटिंग में अनुमति बदली जा सकती है।",enable:"सूचनाएँ चालू करें",enabled:"इस डिवाइस पर सूचनाएँ चालू हैं।",denied:"अनुमति नहीं मिली। फिर से कोशिश करें या Android सेटिंग में बदलें।",unavailable:"सूचना नियंत्रण Android ऐप में उपलब्ध हैं।"},
-"ur-IN":{title:"اطلاعات",description:"JestBox کی اختیاری تازہ کاریاں حاصل کرنے کے لیے ہی اطلاعات فعال کریں۔ اجازت Android کی ترتیبات میں تبدیل کی جا سکتی ہے۔",enable:"اطلاعات فعال کریں",enabled:"اس ڈیوائس پر اطلاعات فعال ہیں۔",denied:"اجازت نہیں ملی۔ دوبارہ کوشش کریں یا Android ترتیبات میں تبدیل کریں۔",unavailable:"اطلاعات کے اختیارات Android ایپ میں دستیاب ہیں۔"},
-"ur-PK":{title:"اطلاعات",description:"JestBox کی اختیاری تازہ کاریاں حاصل کرنے کے لیے ہی اطلاعات فعال کریں۔ اجازت Android کی ترتیبات میں تبدیل کی جا سکتی ہے۔",enable:"اطلاعات فعال کریں",enabled:"اس ڈیوائس پر اطلاعات فعال ہیں۔",denied:"اجازت نہیں ملی۔ دوبارہ کوشش کریں یا Android ترتیبات میں تبدیل کریں۔",unavailable:"اطلاعات کے اختیارات Android ایپ میں دستیاب ہیں۔"}
+"en-US":{title:"Notifications",disable:"Disable notifications",pending:"Notifications enabled. Push initialization starts the next time you open JestBox.",disabled:"Notifications disabled on this device.",description:"Enable notifications only if you want to receive optional JestBox updates. You can change Android notification permission in system settings.",enable:"Enable notifications",enabled:"Notifications enabled on this device.",denied:"Permission not granted. You can try again or change it in Android settings.",unavailable:"Notification controls are available in the Android app."},
+"es-PE":{title:"Notificaciones",disable:"Desactivar notificaciones",pending:"Notificaciones activadas. Se iniciarán al volver a abrir JestBox.",disabled:"Notificaciones desactivadas en este dispositivo.",description:"Activa las notificaciones solo si deseas recibir novedades opcionales de JestBox. Puedes cambiar el permiso en los ajustes de Android.",enable:"Activar notificaciones",enabled:"Notificaciones activadas en este dispositivo.",denied:"No se concedió el permiso. Puedes intentarlo de nuevo o cambiarlo en los ajustes de Android.",unavailable:"Los controles de notificaciones están disponibles en la aplicación Android."},
+"ru-RU":{title:"Уведомления",disable:"Отключить уведомления",pending:"Уведомления включены. Push запустится при следующем открытии JestBox.",disabled:"Уведомления отключены на этом устройстве.",description:"Включайте уведомления, только если хотите получать необязательные новости JestBox. Разрешение можно изменить в настройках Android.",enable:"Включить уведомления",enabled:"Уведомления включены на этом устройстве.",denied:"Разрешение не предоставлено. Попробуйте снова или измените его в настройках Android.",unavailable:"Настройки уведомлений доступны в приложении для Android."},
+"es-ES":{title:"Notificaciones",disable:"Desactivar notificaciones",pending:"Notificaciones activadas. Se iniciarán al volver a abrir JestBox.",disabled:"Notificaciones desactivadas en este dispositivo.",description:"Activa las notificaciones solo si quieres recibir novedades opcionales de JestBox. Puedes cambiar el permiso en los ajustes de Android.",enable:"Activar notificaciones",enabled:"Notificaciones activadas en este dispositivo.",denied:"No se ha concedido el permiso. Puedes intentarlo de nuevo o cambiarlo en los ajustes de Android.",unavailable:"Los controles de notificaciones están disponibles en la aplicación Android."},
+"en-IN":{title:"Notifications",disable:"Disable notifications",pending:"Notifications enabled. Push starts the next time you open JestBox.",disabled:"Notifications disabled on this device.",description:"Enable notifications only if you want optional JestBox updates. You can change Android notification permission in system settings.",enable:"Enable notifications",enabled:"Notifications enabled on this device.",denied:"Permission not granted. Try again or change it in Android settings.",unavailable:"Notification controls are available in the Android app."},
+"hi-IN":{title:"सूचनाएँ",disable:"सूचनाएँ बंद करें",pending:"सूचनाएँ चालू हैं। JestBox दोबारा खोलने पर शुरू होंगी।",disabled:"इस डिवाइस पर सूचनाएँ बंद हैं।",description:"JestBox के वैकल्पिक अपडेट पाने के लिए ही सूचनाएँ चालू करें। Android की सेटिंग में अनुमति बदली जा सकती है।",enable:"सूचनाएँ चालू करें",enabled:"इस डिवाइस पर सूचनाएँ चालू हैं।",denied:"अनुमति नहीं मिली। फिर से कोशिश करें या Android सेटिंग में बदलें।",unavailable:"सूचना नियंत्रण Android ऐप में उपलब्ध हैं।"},
+"ur-IN":{title:"اطلاعات",disable:"اطلاعات بند کریں",pending:"اطلاعات فعال ہیں۔ JestBox دوبارہ کھولنے پر شروع ہوں گی۔",disabled:"اس ڈیوائس پر اطلاعات بند ہیں۔",description:"JestBox کی اختیاری تازہ کاریاں حاصل کرنے کے لیے ہی اطلاعات فعال کریں۔ اجازت Android کی ترتیبات میں تبدیل کی جا سکتی ہے۔",enable:"اطلاعات فعال کریں",enabled:"اس ڈیوائس پر اطلاعات فعال ہیں۔",denied:"اجازت نہیں ملی۔ دوبارہ کوشش کریں یا Android ترتیبات میں تبدیل کریں۔",unavailable:"اطلاعات کے اختیارات Android ایپ میں دستیاب ہیں۔"},
+"ur-PK":{title:"اطلاعات",disable:"اطلاعات بند کریں",pending:"اطلاعات فعال ہیں۔ JestBox دوبارہ کھولنے پر شروع ہوں گی۔",disabled:"اس ڈیوائس پر اطلاعات بند ہیں۔",description:"JestBox کی اختیاری تازہ کاریاں حاصل کرنے کے لیے ہی اطلاعات فعال کریں۔ اجازت Android کی ترتیبات میں تبدیل کی جا سکتی ہے۔",enable:"اطلاعات فعال کریں",enabled:"اس ڈیوائس پر اطلاعات فعال ہیں۔",denied:"اجازت نہیں ملی۔ دوبارہ کوشش کریں یا Android ترتیبات میں تبدیل کریں۔",unavailable:"اطلاعات کے اختیارات Android ایپ میں دستیاب ہیں۔"}
 };
 function applyPushLocale(){
  const x=PUSH_UI[locale]||PUSH_UI["en-US"];
  $("#push-notifications-title").textContent=x.title;
  $("#push-notifications-description").textContent=x.description;
  $("#push-enable-button").textContent=x.enable;
+ $("#push-disable-button").textContent=x.disable;
 }
 async function refreshPushStatus(){
  const plugin=window.Capacitor?.Plugins?.RuStorePush;
  const status=$("#push-notifications-status");
  const button=$("#push-enable-button");
- if(!plugin){status.textContent=PUSH_UI[locale]?.unavailable||PUSH_UI["en-US"].unavailable;button.disabled=true;return}
+ const disableButton=$("#push-disable-button");
+ if(!plugin){status.textContent=PUSH_UI[locale]?.unavailable||PUSH_UI["en-US"].unavailable;button.disabled=true;disableButton.hidden=true;return}
  button.disabled=false;
  try{
   const result=await plugin.getNotificationPermissionStatus();
   const x=PUSH_UI[locale]||PUSH_UI["en-US"];
-  if(result.granted){status.textContent=x.enabled;button.disabled=true}
-  else status.textContent="";
+  if(result.granted){status.textContent=x.pending;button.disabled=true;disableButton.hidden=false}
+  else {status.textContent="";button.disabled=false;disableButton.hidden=true;}
  }catch{status.textContent=PUSH_UI[locale]?.unavailable||PUSH_UI["en-US"].unavailable}
 }
 $("#push-enable-button").addEventListener("click",async()=>{
@@ -246,9 +248,24 @@ $("#push-enable-button").addEventListener("click",async()=>{
  button.disabled=true;
  try{
   const result=await plugin.requestNotificationPermission();
-  status.textContent=result.granted?x.enabled:x.denied;
+  status.textContent=result.granted?x.pending:x.denied;
   if(!result.granted)button.disabled=false;
  }catch{status.textContent=x.denied;button.disabled=false}
+});
+$("#push-disable-button").addEventListener("click",async()=>{
+ const plugin=window.Capacitor?.Plugins?.RuStorePush;
+ const status=$("#push-notifications-status");
+ const enableButton=$("#push-enable-button");
+ const disableButton=$("#push-disable-button");
+ const x=PUSH_UI[locale]||PUSH_UI["en-US"];
+ if(!plugin){status.textContent=x.unavailable;return}
+ disableButton.disabled=true;
+ try{
+  const result=await plugin.disableNotifications();
+  if(result.disabled){status.textContent=x.disabled;enableButton.disabled=false;disableButton.hidden=true;}
+  else status.textContent=x.denied;
+ }catch{status.textContent=x.denied;enableButton.disabled=false;disableButton.hidden=true;}
+ disableButton.disabled=false;
 });
 function applyLocale(){const x=t();document.documentElement.lang=locale;document.documentElement.dir=(locale==="ur-IN"||locale==="ur-PK")?"rtl":"ltr";document.title="JestBox — "+x.headline;document.querySelector('meta[name="description"]').content=x.description;for(const [id,k] of [["#locale-eyebrow","localeEyebrow"],["#locale-heading","localeHeading"],["#locale-label","localeLabel"],["#locale-help","localeHelp"],["#another-label","another"],["#copy-label","copy"],["#share-label","share"],["#privacy-link","privacy"],["#accessibility-link","access"],["#footer-line","footer"],["#launch-tagline","launch"],["#launch-hint","skip"],["#settings-title","settings"],["#accessibility-title","a11y"],["#large-text-label","large"],["#high-contrast-label","contrast"],["#reduce-motion-label","motion"],["#underline-links-label","underline"],["#larger-targets-label","targets"],["#line-spacing-label","spacing"],["#focus-outline-label","focus"],["#themes-title","themesTitle"],["#themes-hint","themesHint"],["#settings-note","note"],["#share-title","shareTitle"],["#native-share-button","native"],["#share-copy-button","shareCopy"]]){if((id==="#launch-tagline"||id==="#launch-hint")&&!$(id))continue;$(id).textContent=x[k]}$("#category-label").textContent=x.category;$("#category-search").value=x.cats[0];$("#locale-search").value=localeDisplay(locale);renderCategoryOptions("");closeCombo($("#category-search"),$("#category-options"));closeCombo($("#locale-search"),$("#locale-options"));localizeThemes();$("#large-text-value").textContent=prefs.textScale+"%";const settingsLabel=t().settings;$("#settings-button").setAttribute("aria-label",settingsLabel);$("#settings-button").title=settingsLabel;$("#launch-screen")?.setAttribute("aria-label",t().welcome);$("#theme-options").setAttribute("aria-label",t().themesAria);$("#joke-heading").textContent=x.loading;$("#wcag-mark-link").title=x.wcagTitle;$("#wcag-mark-image").alt=x.wcagAlt;$("#privacy-link").href="legal/privacy-"+locale+".html";$("#accessibility-link").href="legal/accessibility-"+locale+".html";document.querySelectorAll(".close-dialog").forEach(b=>b.setAttribute("aria-label",x.close));$("#home-link").setAttribute("aria-label","JestBox");$(".skip-link").textContent=x.skipMain;applyPushLocale();show()}
 $("#locale-search").addEventListener("focus",()=>renderLocaleOptions($("#locale-search").value===localeDisplay(locale)?"":$("#locale-search").value));$("#locale-search").addEventListener("click",()=>renderLocaleOptions($("#locale-search").value===localeDisplay(locale)?"":$("#locale-search").value));
