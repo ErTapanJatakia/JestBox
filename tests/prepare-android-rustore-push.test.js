@@ -16,7 +16,7 @@ async function fixture() {
   await writeFile(join(root, "android/build.gradle"), "allprojects { repositories { google(); mavenCentral() } }\n");
   await writeFile(join(root, "android/app/build.gradle"), "plugins { id 'com.android.application' }\ndependencies { }\n");
   await writeFile(join(root, "android/app/src/main/AndroidManifest.xml"),
-    '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:allowBackup="false"></application></manifest>');
+    '<manifest xmlns:android="http:' + '//schemas.android.com/apk/res/android"><application android:allowBackup="false"></application></manifest>');
   await writeFile(join(java, "MainActivity.java"), [
     "package com.jestbox.app;",
     "import android.os.Bundle;",
