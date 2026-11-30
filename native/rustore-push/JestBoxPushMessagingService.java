@@ -4,9 +4,9 @@ import androidx.annotation.NonNull;
 
 import java.util.List;
 
-import ru.rustore.sdk.pushclient.messaging.RuStoreMessagingService;
+import ru.rustore.sdk.pushclient.messaging.service.RuStoreMessagingService;
 import ru.rustore.sdk.pushclient.messaging.model.RemoteMessage;
-import ru.rustore.sdk.pushclient.exception.RuStorePushClientException;
+import ru.rustore.sdk.pushclient.messaging.exception.RuStorePushClientException;
 
 /**
  * Minimal RuStore push receiver. No message bodies, tokens, or payload fields
