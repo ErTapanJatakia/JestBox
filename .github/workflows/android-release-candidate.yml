@@ -103,6 +103,30 @@ jobs:
       - name: Prepare and verify RuStore update version
         run: node scripts/prepare-android-release-version.mjs
 
+      - name: Configure resilient Maven Central mirror fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path("android")
+          mirror = 'maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }'
+          patched = 0
+          for path in root.rglob("*.gradle"):
+              source = path.read_text(encoding="utf-8")
+              if "mavenCentral()" not in source:
+                  continue
+              if mirror in source:
+                  continue
+              source = source.replace("mavenCentral()", mirror + "\\n        mavenCentral()")
+              path.write_text(source, encoding="utf-8")
+              patched += 1
+          if patched == 0:
+              raise SystemExit("No generated Gradle Maven Central repository declarations were patched")
+          print(f"Configured Google-hosted Maven Central mirror fallback in {patched} Gradle file(s).")
+          PY
+
       - name: Assemble release APK
         shell: bash
         run: |
