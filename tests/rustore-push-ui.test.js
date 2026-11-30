@@ -37,8 +37,8 @@ test("all localized privacy notices disclose optional RuStore push processing", 
     "PRIVACY-POLICY.ur-PK.md"
   ]) {
     const policy = await readFile(path, "utf8");
-    assert.match(policy, /RuStore/i, locale);
-    assert.match(policy, /token|токен|ٹوکن|टोकन/i, locale);
+    assert.match(policy, /RuStore/i, path);
+    assert.match(policy, /token|токен|ٹوکن|टोकन/i, path);
     assert.match(policy, /server|сервер|سرور/i);
   }
 });
