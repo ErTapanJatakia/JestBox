@@ -19,6 +19,10 @@ JestBox integrates RuStore Push SDK **7.6.1** using the Console project ID for p
 
 The project ID may be overridden for a separate build with `RUSTORE_PUSH_PROJECT_ID`; do not use a different ID unless the corresponding Console project matches the package name and signing certificate.
 
+## Distributor scope and manifest boundary
+
+JestBox retains the RuStore primary distributor path. The optional VK backup-distributor inter-app entry points are removed from the merged application manifest: `VkpnsDeviceIdContentProvider` and `ArbiterBroadcastReceiver`. This deliberately trades VK-app fallback delivery for a smaller cross-app attack surface. Push delivery therefore depends on the RuStore distributor being available on the device. The RuStore messaging service remains exported because the official RuStore 7.6.1 integration guide requires that exact service entry point and action; the APK verifier accepts only that service/action combination.
+
 ## Current limitations
 
-This is client-side SDK integration only. No server-side push sender, token registration endpoint, topic subscription, or automatic promotional notification flow is included. A service token is not needed by the Android client. Production delivery still requires a build signed with the certificate registered in RuStore Console, a compatible distributor app on the device, and a real-device test.
+This is client-side SDK integration only. No server-side push sender, token registration endpoint, topic subscription, or automatic promotional notification flow is included. A service token is not needed by the Android client. Production delivery still requires a build signed with the certificate registered in RuStore Console, the RuStore distributor app on the device, and a real-device test.
