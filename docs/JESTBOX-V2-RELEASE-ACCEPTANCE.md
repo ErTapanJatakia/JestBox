@@ -1,12 +1,12 @@
 # JestBox v2 — Release acceptance tracker
 
 **Assessment date:** 30 November 2026  
-**Canonical source:** `main` at `8c5b725ad16e47419c399980a3ae2bc8abab4ca1`  
+**Canonical source at this documentation update:** `main` at `0248705bee64cf8ccba136a31e60dea9f88fe157` (PR #146 contains documentation-only follow-up changes)  
 **Target:** `com.jestbox.app`, version `1.2`, versionCode `3`
 
 ## Current verified position
 
-- PR #142 and PR #143 are merged; no open PRs were reported in the latest repository refresh.
+- PR #145 is merged. Documentation-only PR #146 is open with seven required checks queued at the latest inspection; it does not change application runtime behavior.
 - The latest main commit check-run snapshot contains 19/19 successful checks.
 - Unsigned release candidate run #46371367039 succeeded on the prior main source SHA `427dd24187940ad473a5496d9ba63ee6658677dc`.
 - Canonical-main SBOM run #46373862112 succeeded on `8c5b725ad16e47419c399980a3ae2bc8abab4ca1`.
