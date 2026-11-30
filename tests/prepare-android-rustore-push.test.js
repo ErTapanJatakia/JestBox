@@ -32,7 +32,7 @@ async function fixture() {
   return { root, java };
 }
 
-test("RuStore Push preparation is idempotent and adds SDK, service, project ID and consent-gated initialization and opt-out bridge", async () => {
+test("RuStore Push preparation is idempotent and adds SDK, service, manually configured project ID, and consent-gated initialization and opt-out bridge", async () => {
   const { root, java } = await fixture();
   try {
     for (let i = 0; i < 2; i++) {
@@ -55,6 +55,8 @@ test("RuStore Push preparation is idempotent and adds SDK, service, project ID a
     assert.match(plugin, /requestNotificationPermission/);
     assert.match(plugin, /disableNotifications/);
     assert.match(plugin, /deleteToken\(\)/);
+    assert.match(plugin, /put\("initialized", JestBoxApplication.pushInitialized\)/);
+    assert.match(plugin, /JestBoxApplication.pushInitialized = false/);
     assert.match(application, /RuStorePushClient\.INSTANCE\.init/);
     assert.match(application, /notifications_opt_in/);
     assert.match(application, /POST_NOTIFICATIONS/);
