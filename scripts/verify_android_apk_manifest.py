@@ -153,9 +153,20 @@ def verify_manifest(xml_text: str) -> dict:
         raise VerificationError("The sole launcher component must be exported for Android launch.")
     unexpected_exports = [item for item in exported_true if not item[2]]
     if unexpected_exports:
+        details = []
+        for kind, name, _ in unexpected_exports:
+            element = next(
+                node for node in application.iter()
+                if node.tag == kind and android_attr(node, "name") == name
+            )
+            protection = {
+                key: android_attr(element, key)
+                for key in ("permission", "readPermission", "writePermission", "exported", "enabled", "grantUriPermissions")
+            }
+            details.append(f"{kind}:{name} protection={protection}")
         raise VerificationError(
-            "Unexpected exported Android components: "
-            + ", ".join(f"{kind}:{name}" for kind, name, _ in unexpected_exports)
+            "Unexpected exported Android components require explicit review: "
+            + "; ".join(details)
         )
 
     permission_tags = {"uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m"}
