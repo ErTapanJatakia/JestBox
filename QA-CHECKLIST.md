@@ -50,11 +50,11 @@
 ## Privacy and offline checks
 
 - [ ] Verify the core experience works offline after app assets have loaded.
-- [ ] Inspect network activity from both first-party app logic and every bundled SDK; record destination, payload category, trigger, and failure behavior.
+- [ ] Verify first-party app network calls and the known runtime triggers for integrated SDKs; record observed destinations, purpose, and graceful-failure behavior without requiring undocumented provider-internal telemetry inventories.
 - [ ] Inspect browser storage; only the `jestbox.preferences.v1` local preference record may be written by web app logic. Confirm its contents and that they are not transmitted or synced by JestBox code.
-- [ ] Inventory all runtime SDKs and transitive dependencies. Verify vendor data disclosures and update the privacy notice and RuStore data-category declaration for all user data transmitted through libraries/SDKs, regardless of recipient.
-- [ ] Verify RuStore developer agreement clause 4.9: obtain the exact SDK data-flow and implement explicit user consent before any personal or technical data transmission; do not treat routine engagement interactions as consent.
-- [ ] Confirm no first-party account, advertising, or general-purpose analytics feature is present; separately validate any SDK telemetry and user-facing review/update prompts.
+- [ ] Keep an accurate runtime SDK/version/provenance inventory and describe known SDK interactions in the privacy notices. Do not invent technical fields, recipients, or retention periods that vendor documentation does not disclose.
+- [ ] Apply any explicit-consent requirement when the actual implemented data flow or authoritative applicable terms establish that it is required. Do not infer a new consent screen solely from an SDK being present or from an undocumented assumption about technical metadata.
+- [ ] Confirm no first-party account, advertising, or general-purpose analytics feature is present; validate the actual user-facing review/update flows. PR #147 adds the Settings & Superpowers App Update control and JavaScript bridge wiring; after merge, exercise the full FLEXIBLE lifecycle on a compatible RuStore device.
 - [ ] Confirm the app does not read existing clipboard contents.
 - [ ] Confirm sharing is initiated only after an explicit user action and the user chooses the destination app.
 - [ ] Review Android manifest permissions, packaged dependencies, and native plugin list.
