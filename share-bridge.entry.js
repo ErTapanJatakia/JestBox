@@ -9,4 +9,11 @@ if (Capacitor.isNativePlatform()) {
     prepare: () => RuStoreReview.prepare(),
     launch: () => RuStoreReview.launch()
   };
+
+  const RuStorePush = registerPlugin("RuStorePush");
+  window.JestBoxNativePush = {
+    getNotificationPermissionStatus: () => RuStorePush.getNotificationPermissionStatus(),
+    requestNotificationPermission: () => RuStorePush.requestNotificationPermission(),
+    disableNotifications: () => RuStorePush.disableNotifications()
+  };
 }

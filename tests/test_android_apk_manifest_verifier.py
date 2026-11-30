@@ -87,6 +87,97 @@ class PackagedApkManifestVerifierTests(unittest.TestCase):
         with self.assertRaisesRegex(VerificationError, "Unexpected exported"):
             verify_manifest(manifest(components=components))
 
+    def test_accepts_only_documented_rustore_messaging_service_with_exact_action(self):
+        components = """
+          <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+          </activity>
+          <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver" android:exported="false" />
+          <service android:name=".JestBoxPushMessagingService" android:exported="true">
+            <intent-filter><action android:name="ru.rustore.sdk.pushclient.MESSAGING_EVENT" /></intent-filter>
+          </service>
+        """
+        result = verify_manifest(manifest(components=components))
+        service = next(item for item in result["reviewedExportedComponents"] if item["name"] == ".JestBoxPushMessagingService")
+        self.assertEqual(service["requiredAction"], "ru.rustore.sdk.pushclient.MESSAGING_EVENT")
+
+    def test_accepts_packaged_fully_qualified_rustore_messaging_service_with_exact_action(self):
+        components = """
+          <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+          </activity>
+          <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver" android:exported="false" />
+          <service android:name="com.jestbox.app.JestBoxPushMessagingService" android:exported="true">
+            <intent-filter><action android:name="ru.rustore.sdk.pushclient.MESSAGING_EVENT" /></intent-filter>
+          </service>
+        """
+        result = verify_manifest(manifest(components=components))
+        service = next(item for item in result["reviewedExportedComponents"] if item["name"] == "com.jestbox.app.JestBoxPushMessagingService")
+        self.assertEqual(service["requiredAction"], "ru.rustore.sdk.pushclient.MESSAGING_EVENT")
+    def test_rejects_rustore_service_with_unexpected_intent_action(self):
+        components = """
+          <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+          </activity>
+          <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver" android:exported="false" />
+          <service android:name=".JestBoxPushMessagingService" android:exported="true">
+            <intent-filter><action android:name="com.example.UNEXPECTED" /></intent-filter>
+          </service>
+        """
+        with self.assertRaisesRegex(VerificationError, "Unexpected exported"):
+            verify_manifest(manifest(components=components))
+
+    def test_rejects_optional_vk_backup_distributor_components(self):
+        components = """
+          <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+          </activity>
+          <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver" android:exported="false" />
+          <provider android:name="com.vk.push.core.deviceid.contentprovider.VkpnsDeviceIdContentProvider" android:exported="true" />
+        """
+        with self.assertRaisesRegex(VerificationError, "Optional VK backup-distributor"):
+            verify_manifest(manifest(components=components))
+
+    def test_accepts_only_exact_androidx_components_with_required_platform_permissions(self):
+        components = """
+          <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+              <action android:name="android.intent.action.MAIN" />
+              <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+          </activity>
+          <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="false" />
+          <service android:name="androidx.work.impl.background.systemjob.SystemJobService"
+            android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE" />
+          <receiver android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+            android:exported="true" android:permission="android.permission.DUMP" />
+        """
+        result = verify_manifest(manifest(components=components))
+        self.assertEqual(
+            {item["name"]: item["requiredPermission"] for item in result["reviewedExportedComponents"]},
+            {
+                "androidx.work.impl.background.systemjob.SystemJobService": "android.permission.BIND_JOB_SERVICE",
+                "androidx.work.impl.diagnostics.DiagnosticsReceiver": "android.permission.DUMP",
+            },
+        )
+
+    def test_rejects_androidx_exported_component_without_exact_platform_permission(self):
+        components = """
+          <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+              <action android:name="android.intent.action.MAIN" />
+              <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+          </activity>
+          <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="false" />
+          <service android:name="androidx.work.impl.background.systemjob.SystemJobService"
+            android:exported="true" />
+        """
+        with self.assertRaisesRegex(VerificationError, "Unexpected exported"):
+            verify_manifest(manifest(components=components))
+
     def test_requires_explicit_exported_value_for_components(self):
         components = """
           <activity android:name=".MainActivity" android:exported="true">

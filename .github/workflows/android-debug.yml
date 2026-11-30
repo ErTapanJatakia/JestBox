@@ -45,6 +45,7 @@ jobs:
           node --check scripts/prepare-android-security.mjs
           node --check scripts/prepare-android-rustore-review.mjs
           node --check scripts/prepare-android-rustore-app-update.mjs
+          node --check scripts/prepare-android-rustore-push.mjs
           node --check review-engagement.js
       - name: Run dependency-free regression tests
         run: |
@@ -78,8 +79,33 @@ jobs:
         run: |
           node scripts/prepare-android-rustore-review.mjs
           node scripts/prepare-android-rustore-app-update.mjs
+          node scripts/prepare-android-rustore-push.mjs
       - name: Apply MobSF-driven Android security hardening after sync
         run: node scripts/prepare-android-security.mjs
+      - name: Inspect RuStore Push SDK debug compile dependency
+        shell: bash
+        run: |
+          set -uo pipefail
+          cd android
+          compile_status=0
+          ./gradlew --no-daemon --max-workers=2 :app:compileDebugJavaWithJavac || compile_status=$?
+          echo "RuStore-related Gradle cache files:"
+          find "$HOME/.gradle/caches/modules-2/files-2.1" -type f | grep -i 'rustore' | sort || true
+          while IFS= read -r artifact; do
+            jar_file="$artifact"
+            case "$artifact" in
+              *.aar)
+                jar_file="$RUNNER_TEMP/$(basename "$(dirname "$artifact")")-$(basename "$artifact" .aar)-classes.jar"
+                unzip -p "$artifact" classes.jar > "$jar_file" 2>/dev/null || true
+                ;;
+            esac
+            if [[ -s "$jar_file" ]]; then
+              echo "Classes in $artifact:"
+              jar tf "$jar_file" | grep -Ei 'RuStoreMessagingService|RemoteMessage|PushClientException|RuStorePushClient|DefaultLogger' || true
+            fi
+          done < <(find "$HOME/.gradle/caches/modules-2/files-2.1/ru.rustore.sdk" -type f -name '*.aar' -print | sort)
+          echo "Java compile exit status: $compile_status"
+          exit 0
       - name: Assemble debug APK
         shell: bash
         run: |

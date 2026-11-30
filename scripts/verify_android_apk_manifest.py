@@ -21,6 +21,22 @@ EXPECTED_APK_RELATIVE_PATHS = {
     "production-signed": Path("production-signed.apk"),
 }
 MIN_SAFE_TARGET_SDK = 28
+VENDOR_REQUIRED_EXPORTED_SERVICES = {
+    ".JestBoxPushMessagingService": "ru.rustore.sdk.pushclient.MESSAGING_EVENT",
+    "com.jestbox.app.JestBoxPushMessagingService": "ru.rustore.sdk.pushclient.MESSAGING_EVENT",
+}
+FORBIDDEN_OPTIONAL_DISTRIBUTOR_COMPONENTS = {
+    "com.vk.push.core.deviceid.contentprovider.VkpnsDeviceIdContentProvider",
+    "ru.rustore.sdk.pushclient.internal.arbiter.ArbiterBroadcastReceiver",
+}
+
+# Narrow, permission-verified AndroidX framework integrations. These are not
+# blanket exceptions: the exact component must retain its exact platform
+# permission in the packaged APK.
+REVIEWED_EXPORTED_COMPONENTS = {
+    ("service", "androidx.work.impl.background.systemjob.SystemJobService"): "android.permission.BIND_JOB_SERVICE",
+    ("receiver", "androidx.work.impl.diagnostics.DiagnosticsReceiver"): "android.permission.DUMP",
+}
 
 SENSITIVE_PERMISSIONS = {
     "android.permission.READ_SMS",
@@ -137,6 +153,10 @@ def verify_manifest(xml_text: str) -> dict:
             launcher_components.append((component.tag, name, exported))
         if exported == "true":
             exported_true.append((component.tag, name, has_launcher_filter))
+        if name in FORBIDDEN_OPTIONAL_DISTRIBUTOR_COMPONENTS:
+            raise VerificationError(
+                f"Optional VK backup-distributor component {name} must not be packaged."
+            )
         if name == "androidx.profileinstaller.ProfileInstallReceiver":
             profile_receiver_seen = True
             if exported != "false":
@@ -151,11 +171,54 @@ def verify_manifest(xml_text: str) -> dict:
         )
     if launcher_components[0][2] != "true":
         raise VerificationError("The sole launcher component must be exported for Android launch.")
-    unexpected_exports = [item for item in exported_true if not item[2]]
+    reviewed_exports = []
+    unexpected_exports = []
+    for item in exported_true:
+        kind, name, is_launcher = item
+        if is_launcher:
+            continue
+        element = next(
+            node for node in application.iter()
+            if node.tag == kind and android_attr(node, "name") == name
+        )
+        required_permission = REVIEWED_EXPORTED_COMPONENTS.get((kind, name))
+        if required_permission and android_attr(element, "permission") == required_permission:
+            reviewed_exports.append({
+                "type": kind,
+                "name": name,
+                "requiredPermission": required_permission,
+            })
+            continue
+        required_action = VENDOR_REQUIRED_EXPORTED_SERVICES.get(name) if kind == "service" else None
+        component_actions = [
+            android_attr(action, "name")
+            for intent_filter in element.findall("intent-filter")
+            for action in intent_filter.findall("action")
+        ]
+        if required_action and component_actions == [required_action] and android_attr(element, "permission") is None:
+            reviewed_exports.append({
+                "type": kind,
+                "name": name,
+                "requiredAction": required_action,
+                "justification": "RuStore 7.6.1 documents this exported messaging service as required for push delivery",
+            })
+        else:
+            unexpected_exports.append(item)
     if unexpected_exports:
+        details = []
+        for kind, name, _ in unexpected_exports:
+            element = next(
+                node for node in application.iter()
+                if node.tag == kind and android_attr(node, "name") == name
+            )
+            protection = {
+                key: android_attr(element, key)
+                for key in ("permission", "readPermission", "writePermission", "exported", "enabled", "grantUriPermissions")
+            }
+            details.append(f"{kind}:{name} protection={protection}")
         raise VerificationError(
-            "Unexpected exported Android components: "
-            + ", ".join(f"{kind}:{name}" for kind, name, _ in unexpected_exports)
+            "Unexpected exported Android components require explicit review: "
+            + "; ".join(details)
         )
 
     permission_tags = {"uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m"}
@@ -184,6 +247,7 @@ def verify_manifest(xml_text: str) -> dict:
         "networkSecurityConfig": network_config or "not declared",
         "launcher": {"type": launcher_components[0][0], "name": launcher_components[0][1]},
         "components": components,
+        "reviewedExportedComponents": reviewed_exports,
         "declaredPermissions": permissions,
         "sensitivePermissionReview": "none detected",
         "result": "passed",
