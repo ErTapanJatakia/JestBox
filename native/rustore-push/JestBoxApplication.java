@@ -13,7 +13,7 @@ public final class JestBoxApplication extends Application {
     private static final String PREFS = "jestbox_push_preferences";
     private static final String OPT_IN = "notifications_opt_in";
     public static volatile boolean pushInitialized = false;
-    private static final String PROJECT_ID = "NzXZQN6scIGdWBTfSl6nyzbC62vjxFhS";
+    private static final String PROJECT_ID = "__RUSTORE_PUSH_PROJECT_ID__";
 
     @Override
     public void onCreate() {
