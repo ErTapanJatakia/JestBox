@@ -22,6 +22,8 @@ test("RuStore App Update is user-initiated and available from Settings & Superpo
   for (const locale of locales) {
     assert.match(script, new RegExp('"' + locale + '"\\s*:\\s*\\{[^}]*check:', "s"), locale);
     assert.match(script, new RegExp('"' + locale + '"\\s*:\\s*\\{[^}]*finishFailed:', "s"), locale);
+    assert.match(script, new RegExp('"' + locale + '"\\s*:\\s*\\{[^}]*downloading:', "s"), locale);
+    assert.match(script, new RegExp('"' + locale + '"\\s*:\\s*\\{[^}]*cancelled:', "s"), locale);
   }
 
   assert.match(bridge, /registerPlugin\("RuStoreAppUpdate"\)/);
@@ -31,6 +33,8 @@ test("RuStore App Update is user-initiated and available from Settings & Superpo
   assert.match(script, /plugin\.startFlexibleUpdate\(\)/);
   assert.match(script, /plugin\.completeFlexibleUpdate\(\)/);
   assert.match(script, /installStatus\.includes\("DOWNLOADED"\)/);
+  assert.match(script, /installStatus\.includes\("DOWNLOADING"\)/);
+  assert.match(script, /Number\(result\.resultCode\)===0\?x\.cancelled/);
   assert.match(fallback, /window\.JestBoxNativeAppUpdate = null/);
   assert.match(plugin, /AppUpdateType\.FLEXIBLE/);
   assert.doesNotMatch(plugin, /AppUpdateType\.(IMMEDIATE|SILENT)/);
