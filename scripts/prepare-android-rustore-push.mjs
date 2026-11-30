@@ -67,10 +67,27 @@ if (!manifest.includes("JestBoxPushMessagingService")) {
 if (!manifest.includes("xmlns:tools=")) {
   manifest = manifest.replace(/<manifest\b/, '<manifest xmlns:tools="http://schemas.android.com/tools"');
 }
+// Disable optional VK backup-distributor entry points: the exported provider
+// exposes a cross-app device identifier, and the arbiter receiver accepts an
+// externally triggerable broadcast. JestBox retains RuStore as its distributor.
+const optionalVkComponents = [
+  '<provider android:name="com.vk.push.core.deviceid.contentprovider.VkpnsDeviceIdContentProvider" tools:node="remove" />',
+  '<receiver android:name="ru.rustore.sdk.pushclient.internal.arbiter.ArbiterBroadcastReceiver" tools:node="remove" />'
+];
+for (const component of optionalVkComponents) {
+  const componentName = component.match(/android:name="([^"]+)"/)?.[1];
+  if (!componentName) throw new Error("Invalid optional VK component removal rule.");
+  if (!manifest.includes(componentName)) {
+    manifest = manifest.replace(/<\\/application>/, "    " + component + "\\n</application>");
+  }
+}
 if (!manifest.includes("android.permission.POST_NOTIFICATIONS")) {
   manifest = manifest.replace(/<application\b/, '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application');
 }
 if (manifest.includes("ru.rustore.sdk.pushclient.project_id") ||
+    !manifest.includes('android:name="com.vk.push.core.deviceid.contentprovider.VkpnsDeviceIdContentProvider"') ||
+    !manifest.includes('android:name="ru.rustore.sdk.pushclient.internal.arbiter.ArbiterBroadcastReceiver"') ||
+    !manifest.includes('tools:node="remove"') ||
     !manifest.includes('android:name=".JestBoxApplication"') ||
     !manifest.includes("ru.rustore.sdk.pushclient.MESSAGING_EVENT") ||
     !manifest.includes("android.permission.POST_NOTIFICATIONS")) {
