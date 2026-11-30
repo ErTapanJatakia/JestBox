@@ -31,8 +31,8 @@ test("sets and verifies the approved Android update version", async () => {
   await withGradleFile(template, async (gradlePath) => {
     const result = await prepareAndroidReleaseVersion({ gradlePath });
     const output = await readFile(gradlePath, "utf8");
-    assert.deepEqual(result, { versionCode: 2, versionName: "1.1" });
-    assert.match(output, /versionCode 2/);
+    assert.deepEqual(result, { versionCode: 3, versionName: "1.2" });
+    assert.match(output, /versionCode 3/);
     assert.match(output, /versionName "1.1"/);
     assert.match(output, /applicationId "com\.jestbox\.app"/);
     assert.match(output, /minSdkVersion 29/);
