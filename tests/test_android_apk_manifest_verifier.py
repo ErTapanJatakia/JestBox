@@ -101,6 +101,19 @@ class PackagedApkManifestVerifierTests(unittest.TestCase):
         service = next(item for item in result["reviewedExportedComponents"] if item["name"] == ".JestBoxPushMessagingService")
         self.assertEqual(service["requiredAction"], "ru.rustore.sdk.pushclient.MESSAGING_EVENT")
 
+    def test_accepts_packaged_fully_qualified_rustore_messaging_service_with_exact_action(self):
+        components = """
+          <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+          </activity>
+          <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver" android:exported="false" />
+          <service android:name="com.jestbox.app.JestBoxPushMessagingService" android:exported="true">
+            <intent-filter><action android:name="ru.rustore.sdk.pushclient.MESSAGING_EVENT" /></intent-filter>
+          </service>
+        """
+        result = verify_manifest(manifest(components=components))
+        service = next(item for item in result["reviewedExportedComponents"] if item["name"] == "com.jestbox.app.JestBoxPushMessagingService")
+        self.assertEqual(service["requiredAction"], "ru.rustore.sdk.pushclient.MESSAGING_EVENT")
     def test_rejects_rustore_service_with_unexpected_intent_action(self):
         components = """
           <activity android:name=".MainActivity" android:exported="true">
