@@ -107,6 +107,14 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -v 4 "$APK"
           unzip -l "$APK" | grep -q 'assets/public/index.html'
 
+      - name: Verify security-relevant settings in the exact packaged APK manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_android_apk_manifest.py \
+            --artifact release-unsigned \
+            --output android-release-manifest-report.json
+
       - name: Generate SBOM from resolved Android release runtime graph
         shell: bash
         run: |
@@ -191,5 +199,6 @@ jobs:
           path: |
             android/build/reports/cyclonedx/jestbox-android-release-sbom.json
             android-release-sbom-binding.json
+            android-release-manifest-report.json
           if-no-files-found: error
           retention-days: 30

@@ -300,7 +300,20 @@ def main() -> int:
 
     analyzer = shutil.which("apkanalyzer")
     if analyzer is None:
-        print("ERROR: fixed Android SDK executable 'apkanalyzer' was not found on PATH.", file=sys.stderr)
+        android_home = __import__("os").environ.get("ANDROID_HOME")
+        sdk_analyzer = (
+            Path(android_home) / "cmdline-tools" / "latest" / "bin" / "apkanalyzer"
+            if android_home
+            else None
+        )
+        if sdk_analyzer is not None and sdk_analyzer.is_file():
+            analyzer = str(sdk_analyzer)
+    if analyzer is None:
+        print(
+            "ERROR: Android SDK 'apkanalyzer' was not found on PATH or under "
+            "ANDROID_HOME/cmdline-tools/latest/bin.",
+            file=sys.stderr,
+        )
         return 2
 
     try:
