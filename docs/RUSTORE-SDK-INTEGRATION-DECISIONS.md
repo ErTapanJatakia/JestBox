@@ -20,14 +20,11 @@ This document is an engineering assessment, not legal advice, certification, or 
 
 ## 3. App Update SDK 10.5.2
 
-- Integrated through a narrow native bridge.
-- The native SDK dependency and bridge are integrated and registered, but source inspection confirms the current app UI does not yet expose an update-check control and no JavaScript call site invokes the bridge. Therefore no app-initiated update check currently occurs through this bridge.
-- The bridge is implemented for update availability checks, user-confirmed FLEXIBLE start, and FLEXIBLE completion. SILENT and IMMEDIATE paths are not exposed.
-- The next product implementation step is to add the Settings & Superpowers update control and wire it to this bridge. This is an outstanding feature task, not a privacy blocker.
-- RuStore's documented update check evaluates service/client and account conditions and returns update availability and installation status.
+- The native SDK dependency and bridge are integrated. PR #147 adds the Settings & Superpowers update control and JavaScript wiring for user-initiated availability checks, explicit FLEXIBLE start, and explicit completion after download.
+- The user chooses when to check, whether to start an available update through RuStore's confirmation flow, and when to complete a downloaded update. No startup/background polling, SILENT update, or IMMEDIATE update path is exposed.
 - The bridge does not pass joke text, clipboard contents, or local display/accessibility preferences to the update SDK.
-- The public guide does not provide a complete provider-side technical field list or retention schedule.
-- Decision: retain the integration. The canonical and seven localized privacy notices now state the current bridge/UI status and describe the intended FLEXIBLE-only flow without inventing data fields or retention periods.
+- PR #147 updates the canonical and seven localized privacy notices to describe the user-facing flow. The UI and documentation changes remain pending merge and physical-device acceptance until the PR's required checks pass and the feature is exercised on a compatible RuStore device.
+- RuStore's public guide does not enumerate every provider-side technical field or retention period. The notices state the known interaction and avoid inventing undocumented details.
 
 Official guide: https://www.rustore.ru/help/en/sdk/updates/kotlin-java/10-5-2
 
