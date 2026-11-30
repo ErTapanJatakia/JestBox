@@ -9,6 +9,7 @@ test("push notifications have a visible opt-in control localized for all support
   const script = await readFile("script.js", "utf8");
   assert.match(html, /id="push-enable-button"/);
   assert.match(html, /id="push-notifications-status"/);
+  assert.match(html, /id="push-disable-button"/);
   for (const locale of locales) {
     assert.match(script, new RegExp('"' + locale + '"\\s*:\\s*\\{[^}]*enable:', "s"), locale);
   }
