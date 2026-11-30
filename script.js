@@ -226,7 +226,7 @@ function applyPushLocale(){
  $("#push-disable-button").textContent=x.disable;
 }
 async function refreshPushStatus(){
- const plugin=window.Capacitor?.Plugins?.RuStorePush;
+ const plugin=window.JestBoxNativePush;
  const status=$("#push-notifications-status");
  const button=$("#push-enable-button");
  const disableButton=$("#push-disable-button");
@@ -241,7 +241,7 @@ async function refreshPushStatus(){
  }catch{status.textContent=PUSH_UI[locale]?.unavailable||PUSH_UI["en-US"].unavailable}
 }
 $("#push-enable-button").addEventListener("click",async()=>{
- const plugin=window.Capacitor?.Plugins?.RuStorePush;
+ const plugin=window.JestBoxNativePush;
  const status=$("#push-notifications-status");
  const button=$("#push-enable-button");
  const x=PUSH_UI[locale]||PUSH_UI["en-US"];
@@ -255,7 +255,7 @@ $("#push-enable-button").addEventListener("click",async()=>{
  }catch{status.textContent=x.denied;button.disabled=false}
 });
 $("#push-disable-button").addEventListener("click",async()=>{
- const plugin=window.Capacitor?.Plugins?.RuStorePush;
+ const plugin=window.JestBoxNativePush;
  const status=$("#push-notifications-status");
  const enableButton=$("#push-enable-button");
  const disableButton=$("#push-disable-button");
