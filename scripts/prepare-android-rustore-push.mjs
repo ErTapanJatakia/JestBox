@@ -78,7 +78,7 @@ for (const component of optionalVkComponents) {
   const componentName = component.match(/android:name="([^"]+)"/)?.[1];
   if (!componentName) throw new Error("Invalid optional VK component removal rule.");
   if (!manifest.includes(componentName)) {
-    manifest = manifest.replace(/<\\/application>/, "    " + component + "\\n</application>");
+    manifest = manifest.replace(/<\/application>/, "    " + component + "\n</application>");
   }
 }
 if (!manifest.includes("android.permission.POST_NOTIFICATIONS")) {
