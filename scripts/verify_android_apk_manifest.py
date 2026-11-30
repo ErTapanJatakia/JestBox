@@ -23,6 +23,7 @@ EXPECTED_APK_RELATIVE_PATHS = {
 MIN_SAFE_TARGET_SDK = 28
 VENDOR_REQUIRED_EXPORTED_SERVICES = {
     ".JestBoxPushMessagingService": "ru.rustore.sdk.pushclient.MESSAGING_EVENT",
+    "com.jestbox.app.JestBoxPushMessagingService": "ru.rustore.sdk.pushclient.MESSAGING_EVENT",
 }
 FORBIDDEN_OPTIONAL_DISTRIBUTOR_COMPONENTS = {
     "com.vk.push.core.deviceid.contentprovider.VkpnsDeviceIdContentProvider",
