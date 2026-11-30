@@ -18,7 +18,7 @@ async function fixture() {
   await writeFile(join(root, "android/app/src/main/AndroidManifest.xml"),
     '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:allowBackup="false"></application></manifest>');
   await writeFile(join(java, "MainActivity.java"),
-    "package com.jestbox.app;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {\n}\n");
+    "package com.jestbox.app;\\nimport android.os.Bundle;\\nimport com.getcapacitor.BridgeActivity;\\npublic class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(RuStoreAppUpdatePlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }\\n}\\n");
   return { root, java };
 }
 
@@ -41,6 +41,8 @@ test("RuStore Push preparation is idempotent and adds SDK, service, project ID a
     assert.ok(manifest.includes("android.permission.POST_NOTIFICATIONS"));
     assert.equal((activity.match(/registerPlugin\(RuStorePushPlugin.class\)/g) || []).length, 1);
     assert.match(plugin, /requestNotificationPermission/);
+    assert.equal((activity.match(/public void onCreate\\(/g) || []).length, 1);
+    assert.ok(activity.indexOf("registerPlugin(RuStorePushPlugin.class)") < activity.indexOf("super.onCreate(savedInstanceState)"));
     assert.match(plugin, /requestPermissionForAlias/);
     assert.doesNotMatch(service, /Log\.|SharedPreferences|putString/);
   } finally { await rm(root, { recursive: true, force: true }); }
