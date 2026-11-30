@@ -246,7 +246,7 @@ async function checkAppUpdate(){
  check.disabled=true;install.hidden=true;complete.hidden=true;status.textContent=x.checking;
  try{
   const result=await plugin.checkForUpdate();
-  if(result.supported===false){status.textContent=x.unsupported;return}
+  if(result.checkFailed){status.textContent=x.failed;return}
   const installStatus=String(result.installStatus||"").toUpperCase();
   if(installStatus.includes("DOWNLOADED")){status.textContent=x.downloaded;complete.hidden=false}
   else if(result.available){status.textContent=x.available;install.hidden=false}
