@@ -19,7 +19,7 @@ When you choose Copy, the displayed joke text is placed on the system clipboard.
 
 ## 4. Optional notifications
 
-On Android, you may choose to enable optional JestBox notifications in Settings & Superpowers. JestBox asks for Android notification permission only after you press Enable notifications; it does not prompt automatically. If enabled, the RuStore Push SDK may use a device push token to support delivery. JestBox does not store, log, or send that token to its own server, and no server-side sender is currently included. Notification permission can also be changed in Android system settings. The app ignores data-only push payloads; notification messages with display fields may be shown by the SDK. Do not send sensitive information in notifications.
+On Android, you may choose to enable optional JestBox notifications in Settings & Superpowers. JestBox asks for Android notification permission only after you press Enable notifications; it does not prompt automatically. If enabled, the RuStore Push SDK may use a device push token to support delivery. JestBox does not store, log, or send that token to its own server, and no server-side sender is currently included. After opting in, push initialization starts the next time you open JestBox. You can disable notifications in the same settings section; when the SDK has initialized, JestBox requests deletion of its current push token, and the saved opt-in is cleared so it will not initialize on later launches. Notification permission can also be changed in Android system settings. The app ignores data-only push payloads; notification messages with display fields may be shown by the SDK. Do not send sensitive information in notifications.
 
 ## 5. Hosting and platform services
 
