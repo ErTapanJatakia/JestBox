@@ -67,11 +67,12 @@ A durable archive should preserve the exact approved signed APK, checksum, certi
 - Published baseline: Android version `1.1`, versionCode `2`.
 - Next planned RuStore release: Android version `1.2`, versionCode `3`.
 - The v2 target is enforced by both the unsigned release-candidate workflow and protected production-signing workflow.
-- PR #138 CI built an **unsigned** Android release APK from the pull-request merge preview commit `210a44eb02b2d409a29c09aa085173de1738b6c1`; this is validation evidence for the proposed source tree, not a protected production build or a distributable APK.
+- PR #138 provided an earlier **unsigned** Android release APK validation from merge-preview commit `210a44eb02b2d409a29c09aa085173de1738b6c1`. This was not a protected production build or a distributable APK.
+- **Latest unsigned v2 validation:** PR #139 CI workflow run [#46340809586](https://github.com/ErTapanJatakia/JestBox/actions/runs/46340809586) completed successfully. Its merge-preview source commit was `0e86dfd9446b5d7e378a50e3c06cb33a2756d1ee`; the run is PR validation evidence, not a canonical main-branch workflow_dispatch candidate.
 - CI-verified APK metadata: package `com.jestbox.app`, version `1.2`, versionCode `3`; APK SHA-256 `967d39cd7d19b4c3858979d6cf6fa45fcbeb87fcfe8bc032317fec596deb232d`.
-- The corresponding CycloneDX 1.6 runtime SBOM contains 115 components and 444 relationships; its SHA-256 is `313d245942fcf0c134f3cce0f7b62857f9a8c92f39ed28f866d5523f4110ce99`. The binding records both hashes and the exact source commit.
-- Four generated Android project components and ten RuStore SDK components have no declared licence metadata in this SBOM. The validator reports these omissions rather than inferring licences; verify vendor licence terms before final release packaging.
-- The dedicated main-branch workflow_dispatch release-candidate run has not yet been performed. No v2 APK has been production-signed.
+- The PR #139 CycloneDX 1.6 runtime SBOM contains 115 components and 444 relationships; its SHA-256 is `54a7f10018717b84388bc9b3166cd68be0ca20bbb04214f179caddf76ada9762`. The APK/SBOM binding records both hashes, source commit, package, version and versionCode. The workflow uploaded [unsigned APK/SBOM validation evidence](https://github.com/ErTapanJatakia/JestBox/actions/runs/46340809586/artifacts/15342392108) and [RuStore SDK provenance](https://github.com/ErTapanJatakia/JestBox/actions/runs/46340809586/artifacts/15341883083).
+- Four generated Android project components and ten RuStore SDK components have no declared licence metadata. The provenance bundle includes the ten RuStore AARs and their POMs; the inspected POMs contain no `<licenses>` declarations. No licence was inferred or assigned. The generated project components are first-party build modules, not third-party vendor packages. Obtain/confirm the applicable RuStore SDK licence terms from RuStore before final release packaging; the missing POM metadata alone does not establish that the SDKs are unlicensed.
+- The dedicated main-branch `workflow_dispatch` release-candidate run has **not** yet been performed. No v2 APK has been production-signed.
 - Keep the application ID stable and increase versionCode for each subsequent store release.
 
 ## Release and distribution boundary
