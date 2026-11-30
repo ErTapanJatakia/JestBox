@@ -16,7 +16,10 @@ test("push notifications have a visible opt-in control localized for all support
   assert.match(script, /requestNotificationPermission\(\)/);
   assert.match(script, /disableNotifications\(\)/);
   assert.match(script, /push-disable-button/);
-  for (const locale of locales) assert.match(script, new RegExp('"' + locale + '"\\s*:\\s*\\{[^}]*disableFailed:', "s"), locale);
+  for (const locale of locales) {
+    assert.match(script, new RegExp('"' + locale + '"\\s*:\\s*\\{[^}]*disableFailed:', "s"), locale);
+    assert.match(script, new RegExp('"' + locale + '"\\s*:\\s*\\{[^}]*permissionRevoked:', "s"), locale);
+  }
   assert.match(script, /getNotificationPermissionStatus\(\)/);
 });
 
