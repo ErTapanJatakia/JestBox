@@ -76,3 +76,17 @@
 - [ ] Complete Android debug build and inspect APK contents/manifest/signature.
 - [x] Complete physical-device acceptance for the Urdu locales (`ur-IN` and `ur-PK`) — maintainer-confirmed pass on 2026-11-19; device/OS matrix is not recorded here.
 - [ ] Do not sign a production release, create an AAB/release APK, or submit to RuStore until separately authorized.
+
+
+## Canonical-main v2 candidate update — 1 December 2026
+
+- Canonical source: `85fcb92fb0bcbf8916162dd326499ecec2d1bce3`.
+- Canonical-main GitHub checks: **19/19 successful**.
+- Unsigned release APK artifact: `jestbox-android-unsigned-release-candidate` (#15435253088), APK SHA-256 `d5c33da29bfa7a37fa322b173c96c3f0120ac9c605d9a9756e479e22b8360506`.
+- The exact APK passed packaged-manifest verification: `com.jestbox.app`, minSdk 29, targetSdk 36, `allowBackup=false`, `debuggable=false`, `testOnly=false`, no explicit cleartext allowance, and no sensitive permissions detected by the verifier.
+- APK-bound CycloneDX 1.6 SBOM artifact #15434233396: 115 runtime components, 444 relationships, 14 with no declared licence metadata. Binding references the same APK SHA-256 above and canonical source SHA.
+- RuStore SDK provenance artifact #15434193230 contains dependency graph, POMs, AAR manifest extracts/hashes and merged manifest evidence.
+- Android debug artifact #15433844375 is separate from the unsigned release APK. Use it only for general functional/device checks where debug-signature limitations are understood; it does not establish production signing or RuStore Console compatibility.
+- ZAP DAST report artifact #15434943428 completed successfully.
+
+**Device acceptance status remains pending.** Do not mark any device checklist item complete until physically observed and recorded. Review/update/push end-to-end tests that depend on the registered RuStore production signature remain distinct from general debug-build functional checks. Production signing remains protected and publication remains separately unauthorized.

@@ -87,3 +87,25 @@ A debug or unsigned APK cannot establish production-signature compatibility with
 ## Explicit boundaries
 
 No production signing, store upload, moderation submission, public release, or creation of a durable public release archive is authorized by this tracker. GitHub Actions artifacts are temporary and subject to repository retention.
+
+
+## Superseding canonical-main evidence update — 1 December 2026
+
+This section supersedes the earlier historical status above. Earlier run IDs and hashes remain historical evidence only.
+
+- Canonical `main` source SHA: `85fcb92fb0bcbf8916162dd326499ecec2d1bce3`.
+- Canonical-main check runs: **19/19 successful**, zero failures or pending checks. PR #150 is merged; open PR count at verification was zero.
+- Android unsigned release candidate workflow run #46537430528 succeeded. Retained artifact: `jestbox-android-unsigned-release-candidate`, artifact ID `15435253088` (14-day GitHub Actions retention). APK: `app-release-unsigned.apk`, 15,931,268 bytes; SHA-256 `d5c33da29bfa7a37fa322b173c96c3f0120ac9c605d9a9756e479e22b8360506`. The checksum file inside the artifact independently matches the APK bytes.
+- The exact packaged-APK manifest assessment passed: package `com.jestbox.app`; minSdk 29; targetSdk 36; `allowBackup=false`; `debuggable=false` (platform default); `testOnly=false` (platform default); cleartext traffic not enabled; no sensitive permissions detected by the verifier. Exported components are explicitly reviewed, including the RuStore Push messaging service and required AndroidX services/receivers. Manifest report result: `passed`.
+- Canonical-main SBOM workflow run #46537430926 succeeded. Artifact `jestbox-android-release-sbom-validation`, ID `15434233396` (30-day retention), contains CycloneDX 1.6 SBOM, APK/SBOM binding and packaged-manifest report. APK SHA-256 in the binding matches the release APK above. SBOM SHA-256: `f3548b1737f22812d4e04c021b1b692a4e0093732b738168ef94ffa0907fec7c`. Runtime inventory: 115 components, 444 relationships; 14 components have no declared licence metadata. Missing metadata is reported, not interpreted as proof of an absent licence.
+- Canonical-main RuStore SDK provenance artifact: `jestbox-rustore-sdk-provenance`, ID `15434193230` (30-day retention). It contains resolved release runtime dependencies, RuStore SDK POMs, AAR manifest extracts and hashes, merged manifests and the manifest-merger report.
+- Canonical-main Android debug workflow run #46537430783 succeeded and retained debug artifact ID `15433844375`. This is a debug build, not the unsigned release APK and not a production-signed candidate.
+- Canonical-main OWASP ZAP run #46537430455 succeeded; report artifact ID `15434943428`.
+
+### Release-candidate evidence disposition
+
+The unsigned APK, checksum, manifest report, APK-bound CycloneDX SBOM and RuStore SDK provenance are now available and mutually bound to the same source SHA and APK SHA-256. This closes the canonical-main evidence-generation tasks. The unsigned APK is not installable as a normal production release and must not be distributed as a release build.
+
+Physical-device acceptance remains pending. A debug-signed build can exercise general app behavior, but it cannot prove production certificate compatibility or RuStore Console-dependent review/update/push behavior. Those checks require a build signed with the registered production identity and the relevant RuStore runtime conditions. Keep production signing behind the protected Environment approval and retain the separate RuStore publication authorization gate.
+
+The GitHub artifact links are available from workflow runs #46537430528 and #46537430926. Their retention windows are temporary; preserve the evidence package before expiry. No RuStore upload or publication is authorized.
