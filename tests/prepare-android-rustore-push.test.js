@@ -32,7 +32,7 @@ async function fixture() {
   return { root, java };
 }
 
-test("RuStore Push preparation is idempotent and adds SDK, service, project ID and opt-in bridge", async () => {
+test("RuStore Push preparation is idempotent and adds SDK, service, project ID and consent-gated initialization and opt-out bridge", async () => {
   const { root, java } = await fixture();
   try {
     for (let i = 0; i < 2; i++) {
@@ -43,6 +43,7 @@ test("RuStore Push preparation is idempotent and adds SDK, service, project ID a
     const manifest = await readFile(join(root, "android/app/src/main/AndroidManifest.xml"), "utf8");
     const activity = await readFile(join(java, "MainActivity.java"), "utf8");
     const service = await readFile(join(java, "JestBoxPushMessagingService.java"), "utf8");
+    const application = await readFile(join(java, "JestBoxApplication.java"), "utf8");
     const plugin = await readFile(join(java, "RuStorePushPlugin.java"), "utf8");
     assert.equal((gradle.match(/ru\.rustore\.sdk:pushclient:7\.6\.1/g) || []).length, 1);
     assert.equal((manifest.match(/ru\.rustore\.sdk\.pushclient\.project_id/g) || []).length, 1);
@@ -51,6 +52,12 @@ test("RuStore Push preparation is idempotent and adds SDK, service, project ID a
     assert.ok(manifest.includes("android.permission.POST_NOTIFICATIONS"));
     assert.equal((activity.match(/registerPlugin\(RuStorePushPlugin.class\)/g) || []).length, 1);
     assert.match(plugin, /requestNotificationPermission/);
+    assert.match(plugin, /disableNotifications/);
+    assert.match(plugin, /deleteToken\(\)/);
+    assert.match(application, /RuStorePushClient\.INSTANCE\.init/);
+    assert.match(application, /notifications_opt_in/);
+    assert.match(application, /POST_NOTIFICATIONS/);
+    assert.doesNotMatch(application, /getToken\(\)/);
     assert.equal((activity.match(/public void onCreate\(/g) || []).length, 1);
     assert.ok(activity.indexOf("registerPlugin(RuStorePushPlugin.class)") < activity.indexOf("super.onCreate(savedInstanceState)"));
     assert.match(plugin, /requestPermissionForAlias/);
