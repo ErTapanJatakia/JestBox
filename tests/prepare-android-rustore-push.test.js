@@ -48,7 +48,8 @@ test("RuStore Push preparation is idempotent and adds SDK, service, project ID a
     assert.equal((gradle.match(/ru\.rustore\.sdk:pushclient:7\.6\.1/g) || []).length, 1);
     assert.equal((manifest.match(/ru\.rustore\.sdk\.pushclient\.project_id/g) || []).length, 1);
     assert.equal((manifest.match(/JestBoxPushMessagingService/g) || []).length, 1);
-    assert.ok(manifest.includes(projectId));
+    assert.ok(application.includes(projectId));
+    assert.doesNotMatch(manifest, /ru\\.rustore\\.sdk\\.pushclient\\.project_id/);
     assert.ok(manifest.includes("android.permission.POST_NOTIFICATIONS"));
     assert.equal((activity.match(/registerPlugin\(RuStorePushPlugin.class\)/g) || []).length, 1);
     assert.match(plugin, /requestNotificationPermission/);
