@@ -199,5 +199,6 @@ jobs:
           path: |
             android/build/reports/cyclonedx/jestbox-android-release-sbom.json
             android-release-sbom-binding.json
+            android-release-manifest-report.json
           if-no-files-found: error
           retention-days: 30
