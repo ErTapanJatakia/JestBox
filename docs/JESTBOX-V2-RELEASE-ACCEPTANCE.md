@@ -32,11 +32,11 @@ The integrated RuStore SDKs are retained as product functionality. The following
 
 ### App Update SDK 10.5.2
 
-- The bridge is deliberately narrow: it checks update availability, starts only the user-confirmed FLEXIBLE flow, and completes that flexible update. No SILENT or IMMEDIATE path is exposed.
-- The check is initiated by the app's update control. RuStore's documented update check depends on a current RuStore client and an authorised user, and returns update-availability/install-status information.
+- The native SDK dependency and bridge are integrated and registered. The bridge supports update availability checks, user-confirmed FLEXIBLE start, and FLEXIBLE completion. No SILENT or IMMEDIATE path is exposed.
+- Source inspection confirms the current app interface does not yet expose an update-check control and no JavaScript call site invokes the bridge. Therefore the SDK is packaged, but the user-facing update feature is not yet complete and no app-initiated update check currently occurs through this bridge.
+- Remaining product work: add the Settings & Superpowers update control and wire it to the existing bridge, preserving FLEXIBLE-only and defer-friendly behavior. This is ordinary v2 feature work, not a privacy blocker.
 - The bridge does not attach joke text, clipboard contents, or local display/accessibility preferences to SDK calls.
-- The official guide documents the update request, availability result, download state and completion flow, but does not publish a complete provider-side technical data inventory or retention schedule. The privacy policy therefore describes the SDK's RuStore communication and its purpose without inventing a field list or retention claim.
-- The canonical policy and all seven localized policy files have been updated to describe this flow. This documentation task is complete; incomplete provider-side detail is recorded as a scope limitation, not an application implementation blocker.
+- The official guide documents update request, availability, download state and completion, but does not publish a complete provider-side technical data inventory or retention schedule. The privacy notices now describe the current integration state and intended future flow without inventing fields or retention claims.
 
 Official guide: https://www.rustore.ru/help/en/sdk/updates/kotlin-java/10-5-2
 
