@@ -25,7 +25,7 @@ public final class JestBoxApplication extends Application {
 
         if (optedIn && permissionGranted) {
             // Manual initialization is deliberately performed only here.
-            // No getToken() call is made and no token is persisted by JestBox.
+            // No token retrieval is performed and no token is persisted by JestBox.
             RuStorePushClient.INSTANCE.init(this, PROJECT_ID, null);
             pushInitialized = true;
         } else if (optedIn) {
