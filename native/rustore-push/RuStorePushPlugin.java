@@ -67,7 +67,7 @@ public final class RuStorePushPlugin extends Plugin {
             call.reject("Could not save the notification preference.");
             return;
         }
-        if (!wasOptedIn || !permissionGranted) {
+        if (!wasOptedIn || !permissionGranted || !JestBoxApplication.pushInitialized) {
             call.resolve(new JSObject().put("disabled", true));
             return;
         }
