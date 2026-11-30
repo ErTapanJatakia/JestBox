@@ -171,6 +171,8 @@ jobs:
 
           APKANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
           test "$("$APKANALYZER" manifest application-id "$SIGNED")" = "com.jestbox.app"
+          test "$("$APKANALYZER" manifest version-name "$SIGNED")" = "1.2"
+          test "$("$APKANALYZER" manifest version-code "$SIGNED")" = "3"
           test "$("$APKANALYZER" manifest debuggable "$SIGNED")" = "false"
           test "$("$APKANALYZER" manifest min-sdk "$SIGNED")" = "29"
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"

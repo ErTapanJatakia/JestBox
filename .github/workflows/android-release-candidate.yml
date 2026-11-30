@@ -130,7 +130,8 @@ jobs:
           DEBUGGABLE="$("$APKANALYZER" manifest debuggable "$APK")"
 
           test "$APPLICATION_ID" = "com.jestbox.app"
-          test "$VERSION_CODE" -ge 1
+          test "$VERSION_CODE" -eq 3
+          test "$VERSION_NAME" = "1.2"
           test "$DEBUGGABLE" = "false"
           "$ZIPALIGN" -c -v 4 "$APK"
           unzip -l "$APK" | grep -q 'assets/public/index.html'
@@ -160,7 +161,7 @@ jobs:
           {
             echo "### Signing status"
             echo "This workflow intentionally produces an unsigned release candidate only."
-            echo "Production signing is disabled here until a separately protected signing environment and trusted signing workflow are established."
+            echo "Production signing is performed separately by the protected, main-only production-signing workflow after its Environment approval gate."
             echo "Do not distribute this unsigned APK."
           } >> "$GITHUB_STEP_SUMMARY"
 

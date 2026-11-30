@@ -63,8 +63,11 @@ A durable archive should preserve the exact approved signed APK, checksum, certi
 ## Release metadata
 
 - Application ID: `com.jestbox.app`.
-- npm project version: `1.0.0`.
-- The generated Android version code/name are validated from the actual APK at build time. Increase versionCode for each subsequent store release and keep the application ID stable.
+- npm project version: `1.0.0` (web package metadata; it is not the Android store version).
+- Published baseline: Android version `1.1`, versionCode `2`.
+- Next planned RuStore release: Android version `1.2`, versionCode `3`.
+- The v2 target is enforced by both the unsigned release-candidate workflow and protected production-signing workflow. No v2 APK has been built or signed yet.
+- Keep the application ID stable and increase versionCode for each subsequent store release.
 
 ## Release and distribution boundary
 
