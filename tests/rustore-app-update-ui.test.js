@@ -48,3 +48,21 @@ test("App Update does not check automatically at startup and remains hidden outs
   assert.match(startup, /applyPrefs\(\);applyLocale\(\);refreshPushStatus\(\);/);
   assert.doesNotMatch(startup, /checkAppUpdate\(\)/);
 });
+
+test("all localized privacy notices describe the user-facing FLEXIBLE update flow", async () => {
+  for (const path of [
+    "PRIVACY-POLICY.md",
+    "PRIVACY-POLICY.en-IN.md",
+    "PRIVACY-POLICY.es-PE.md",
+    "PRIVACY-POLICY.es-ES.md",
+    "PRIVACY-POLICY.ru-RU.md",
+    "PRIVACY-POLICY.hi-IN.md",
+    "PRIVACY-POLICY.ur-IN.md",
+    "PRIVACY-POLICY.ur-PK.md"
+  ]) {
+    const policy = await readFile(path, "utf8");
+    assert.match(policy, /RuStore App Update|SDK App Update/i, path);
+    assert.match(policy, /FLEXIBLE/, path);
+    assert.doesNotMatch(policy, /does not yet expose an update-check control|no ofrece un control para comprobar actualizaciones|अभी अपडेट जाँचने का नियंत्रण उपलब्ध नहीं|пока нет элемента управления для проверки обновлений/, path);
+  }
+});
