@@ -108,7 +108,10 @@ const targetDir = resolve(javaRoot, ...packageParts);
 await mkdir(targetDir, { recursive: true });
 await cp(resolve(sourceDir, "JestBoxPushMessagingService.java"), resolve(targetDir, "JestBoxPushMessagingService.java"));
 await cp(resolve(sourceDir, "RuStorePushPlugin.java"), resolve(targetDir, "RuStorePushPlugin.java"));
-await cp(resolve(sourceDir, "JestBoxApplication.java"), resolve(targetDir, "JestBoxApplication.java"));
+const applicationSource = (await readFile(resolve(sourceDir, "JestBoxApplication.java"), "utf8"))
+  .replace("__RUSTORE_PUSH_PROJECT_ID__", projectId);
+if (applicationSource.includes("__RUSTORE_PUSH_PROJECT_ID__")) throw new Error("Push project ID injection failed.");
+await writeFile(resolve(targetDir, "JestBoxApplication.java"), applicationSource);
 await Promise.all([
   writeFile(rootGradlePath, rootGradle),
   writeFile(appGradlePath, appGradle),
