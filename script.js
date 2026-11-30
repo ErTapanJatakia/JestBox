@@ -249,6 +249,7 @@ $("#push-enable-button").addEventListener("click",async()=>{
  try{
   const result=await plugin.requestNotificationPermission();
   status.textContent=result.granted?x.pending:x.denied;
+  if(result.granted)$("#push-disable-button").hidden=false;
   if(!result.granted)button.disabled=false;
  }catch{status.textContent=x.denied;button.disabled=false}
 });
