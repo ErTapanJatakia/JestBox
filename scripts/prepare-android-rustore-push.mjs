@@ -51,9 +51,11 @@ if (!appTag.test(manifest)) throw new Error("Android manifest application elemen
 // Do not use SDK manifest auto-initialization: it bypasses JestBox's explicit opt-in.
 manifest = manifest.replace(/\s*<meta-data\s+android:name="ru\.rustore\.sdk\.pushclient\.project_id"[^>]*\/>/g, "");
 manifest = manifest.replace(appTag, match => {
-  if (/\bandroid:name=/.test(match)) {
-    return match.replace(/android:name="[^"]*"/, 'android:name=".JestBoxApplication"');
+  const existing = match.match(/\bandroid:name="([^"]+)"/);
+  if (existing && existing[1] !== ".JestBoxApplication" && existing[1] !== "com.jestbox.app.JestBoxApplication") {
+    throw new Error("Unexpected custom Android Application class; refusing to replace it.");
   }
+  if (existing) return match;
   return match.replace(/>$/, ' android:name=".JestBoxApplication">');
 });
 if (!manifest.includes("JestBoxPushMessagingService")) {
