@@ -91,14 +91,14 @@ if (!packagePattern.test(activity)) throw new Error("MainActivity package mismat
 if (!activity.includes("registerPlugin(RuStorePushPlugin.class)")) {
   const onCreateMarker = /public void onCreate\(\s*(?:android\.os\.)?Bundle\s+savedInstanceState\s*\)\s*\{/;
   if (onCreateMarker.test(activity)) {
-    activity = activity.replace(onCreateMarker, match => \`\${match}\n        registerPlugin(RuStorePushPlugin.class);\`);
+    activity = activity.replace(onCreateMarker, match => match + "\n        registerPlugin(RuStorePushPlugin.class);");
   } else {
     const marker = /public class MainActivity extends BridgeActivity\s*\{/;
     if (!marker.test(activity)) throw new Error("Unexpected MainActivity shape.");
     if (!activity.includes("import android.os.Bundle;")) {
-      activity = activity.replace(packagePattern, match => \`\${match}\n\nimport android.os.Bundle;\`);
+      activity = activity.replace(packagePattern, match => match + "\n\nimport android.os.Bundle;");
     }
-    activity = activity.replace(marker, match => \`\${match}\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(RuStorePushPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n\`);
+    activity = activity.replace(marker, match => match + "\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(RuStorePushPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n");
   }
 }
 
