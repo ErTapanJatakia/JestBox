@@ -3,6 +3,13 @@
 **Scope:** eight-locale redesign, ten themes, native share integration, accessibility controls, and Android wrapper.  
 **Rule:** record device/browser/OS, viewport, assistive technology, date, outcome, and evidence. Do not mark a check complete without observing it.
 
+## Current v2 release-gate status — 1 December 2026
+
+- Canonical main commit: `f6f4f6136bcf3296d4b705a4a85b9dd7f73ed429`.
+- Post-merge GitHub check runs: 17/17 successful.
+- Physical-device acceptance for the complete v2 feature set remains pending. The existing Urdu-locale device pass dated 2026-11-19 is limited to `ur-IN` and `ur-PK`; it does not close the remaining device checks below.
+- Do not begin device acceptance until the release owner supplies the consolidated compatible-device candidate package and checklist. Production signing and RuStore submission remain separate release gates.
+
 ## Functional and content checks
 
 - [ ] On first launch, a supported device/browser locale is selected automatically; unsupported languages fall back to `en-US`.
