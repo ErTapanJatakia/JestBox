@@ -21,7 +21,11 @@ Al seleccionar Copiar, el texto del chiste se coloca en el portapapeles del sist
 
 En Android, puedes activar las notificaciones opcionales de JestBox desde Ajustes y superpoderes. JestBox solo solicita el permiso de Android después de que pulses Activar notificaciones; no muestra la solicitud automáticamente. Si las activas, el SDK Push de RuStore puede utilizar un token del dispositivo para facilitar la entrega. JestBox no guarda, registra ni envía ese token a un servidor propio, y actualmente no incluye un servicio de envío en el servidor. Tras activar la opción, las notificaciones se inicializan la próxima vez que abras JestBox. Puedes desactivarlas en la misma sección; si el SDK ya se ha inicializado, JestBox solicita eliminar el token push actual y borra la preferencia para impedir la inicialización en futuras aperturas. También puedes cambiar el permiso desde los ajustes del sistema Android. La aplicación ignora los mensajes push que solo contienen datos; el SDK puede mostrar los mensajes que incluyen campos de notificación. No incluyas información sensible en las notificaciones.
 
-## 5. Alojamiento y servicios de plataforma
+## 5. Actualizaciones opcionales de RuStore
+
+La aplicación Android incluye RuStore App Update SDK 10.5.2. Cuando se inicia una comprobación de actualizaciones, el SDK puede comunicarse con RuStore para consultar si hay una versión disponible. JestBox utiliza únicamente el flujo FLEXIBLE: RuStore presenta la confirmación y gestiona la descarga; puedes aplazar la instalación y la aplicación no fuerza ni instala actualizaciones en silencio. Si RuStore o el servicio de actualizaciones no está disponible, la versión instalada sigue funcionando. La guía pública del SDK no enumera todos los datos técnicos ni los plazos de conservación que utiliza el proveedor o sus módulos auxiliares. JestBox no adjunta a las solicitudes de actualización el texto de los chistes, el contenido del portapapeles ni el historial de preferencias locales.
+
+## 6. Alojamiento y servicios de plataforma
 
 El navegador, el sistema operativo, la tienda de aplicaciones, el alojamiento web o el proveedor de red pueden procesar información técnica necesaria para prestar, proteger u operar sus servicios. Ese tratamiento es independiente de las funciones locales de JestBox y se rige por los avisos de cada proveedor. Antes de publicar una versión para Android, deben revisarse por separado el paquete y sus componentes de plataforma.
 
