@@ -31,7 +31,7 @@ public final class JestBoxPushMessagingService extends RuStoreMessagingService {
     }
 
     @Override
-    public void onError(@NonNull List<? extends RuStorePushClientException> errors) {
+    public void onError(@NonNull List<RuStorePushClientException> errors) {
         // Avoid logging device, account, token, or message metadata.
     }
 }
