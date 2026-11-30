@@ -21,7 +21,11 @@ When you choose Copy, the displayed joke text is placed on the system clipboard.
 
 On Android, you may choose to enable optional JestBox notifications in Settings & Superpowers. JestBox asks for Android notification permission only after you press Enable notifications; it does not prompt automatically. If enabled, the RuStore Push SDK may use a device push token to support delivery. JestBox does not store, log, or send that token to its own server, and no server-side sender is currently included. After opting in, push initialization starts the next time you open JestBox. You can disable notifications in the same settings section; when the SDK has initialized, JestBox requests deletion of its current push token, and the saved opt-in is cleared so it will not initialize on later launches. Notification permission can also be changed in Android system settings. The app ignores data-only push payloads; notification messages with display fields may be shown by the SDK. Do not send sensitive information in notifications.
 
-## 5. Hosting and platform services
+## 5. Optional RuStore app updates
+
+The Android app includes RuStore App Update SDK 10.5.2. When an update check is initiated, the SDK may contact RuStore to check update availability. JestBox uses the FLEXIBLE update flow only: RuStore presents the update confirmation and manages the download; the user can defer installation, and the app does not force or silently install an update. If RuStore or the update service is unavailable, the existing app remains usable. The public SDK guide does not enumerate every technical data field or retention detail processed by the provider or supporting modules. JestBox does not attach joke text, clipboard contents, or local preference history to update requests.
+
+## 6. Hosting and platform services
 
 A browser, operating system, app store, web host, or network provider may process technical information needed to deliver, secure, or operate its service. That processing is separate from the app's own local features and is governed by the relevant provider's notices. Android builds and third-party platform components should be reviewed independently before release.
 
