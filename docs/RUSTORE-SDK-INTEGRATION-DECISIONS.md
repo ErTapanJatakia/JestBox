@@ -21,12 +21,13 @@ This document is an engineering assessment, not legal advice, certification, or 
 ## 3. App Update SDK 10.5.2
 
 - Integrated through a narrow native bridge.
-- The app checks update availability through RuStore when the user invokes the update control.
-- Only the user-confirmed FLEXIBLE update path is implemented. SILENT and IMMEDIATE paths are not exposed.
+- The native SDK dependency and bridge are integrated and registered, but source inspection confirms the current app UI does not yet expose an update-check control and no JavaScript call site invokes the bridge. Therefore no app-initiated update check currently occurs through this bridge.
+- The bridge is implemented for update availability checks, user-confirmed FLEXIBLE start, and FLEXIBLE completion. SILENT and IMMEDIATE paths are not exposed.
+- The next product implementation step is to add the Settings & Superpowers update control and wire it to this bridge. This is an outstanding feature task, not a privacy blocker.
 - RuStore's documented update check evaluates service/client and account conditions and returns update availability and installation status.
-- The app does not pass joke text, clipboard contents, or local display/accessibility preferences to the update SDK.
+- The bridge does not pass joke text, clipboard contents, or local display/accessibility preferences to the update SDK.
 - The public guide does not provide a complete provider-side technical field list or retention schedule.
-- Decision: retain the integration. The canonical and seven localized privacy notices now explain the update check, RuStore interaction, FLEXIBLE-only behavior and limits of public data detail. Do not invent data fields or retention periods.
+- Decision: retain the integration. The canonical and seven localized privacy notices now state the current bridge/UI status and describe the intended FLEXIBLE-only flow without inventing data fields or retention periods.
 
 Official guide: https://www.rustore.ru/help/en/sdk/updates/kotlin-java/10-5-2
 
