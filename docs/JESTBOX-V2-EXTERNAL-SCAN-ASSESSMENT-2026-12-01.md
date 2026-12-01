@@ -113,3 +113,58 @@ The URL points to the same APK SHA-256. The report contents and current engine r
 ## 7. Publication boundary
 
 The exact production-signed v1.2 acceptance APK has been installed over v1.1 and passed the maintainer-reported 13-item device checklist. This does not authorize RuStore upload, moderation submission, or publication. Those actions remain subject to separate explicit authorization.
+
+
+## 8. Zenbox Android static-analysis report
+
+**Report generated:** 1 December 2026 00:30:52  
+**Guest system:** Android Ultimate  
+**Verdict:** Non Malicious  
+**Score:** 31/100  
+**File:** `JestBox-v1.2-production-signed-acceptance.apk`  
+**SHA-256:** `2941cf6cd12c70b4a4b802e2039eff3289cfc1b79e0ff156eadf8dfa7a103b23`  
+**Identity:** exact match to the production-signed v1.2 acceptance APK documented above.
+
+### Indicator interpretation
+
+Zenbox lists heuristic indicators across permissions, reflection, shortcut installation, wake locks, boot permissions, process discovery, crypto APIs, OS/device information queries, debugger/root checks, network access, overlay capability, file operations, keyguard access, installed-package queries, camera and GPS access, and a possible root-access request.
+
+These are static or sandbox classification signals, not individually verified actions. The report explicitly states: **“Unable to instrument or execute APK, no dynamic information has been logged.”** Consequently, the report supplies no observed runtime event sequence, network session, data transmission, persistence action, overlay display, camera capture, GPS collection, or privilege escalation. The listed indicators should not be represented as proof that those actions occurred.
+
+The report's system-summary entries include potentially dangerous permissions, settings reads and SQLite table creation. Data-obfuscation/reflection, persistence/installation, boot-survival, anti-analysis, device fingerprinting, networking, overlay, file and sensitive-information categories are heuristic labels. The score of 31/100 and verdict of Non Malicious are scanner outputs, not a guarantee of safety or a universal certification.
+
+### MITRE ATT&CK mappings
+
+Zenbox maps the static indicators to:
+- **Stealth:** T1421 System Network Connections Discovery (medium), T1430 Location Tracking (medium), T1426 System Information Discovery (medium), T1424 Process Discovery (medium).
+- **Credential Access:** T1430 Location Tracking (medium).
+- **Command and Control:** T1573 Encrypted Channel (low), T1095 Non-Application Layer Protocol (low), T1071 Application Layer Protocol (low).
+
+These are vendor-generated mappings with stated confidence levels. The low-confidence C2 mappings are not evidence of an established C2 channel. In particular, the report records no dynamic instrumentation or execution and therefore no observed C2 traffic. The ATT&CK labels should remain attributed to Zenbox rather than being stated as confirmed JestBox techniques.
+
+### Network indicators
+
+Zenbox extracted 16 URL strings, including Android XML/schema references, Apache licensing, Kotlin/JetBrains and Chromium issue references, Tracer and RuStore SDK endpoints, and URLs embedded in `JestBox-Original.png` metadata (including Trufo/C2PA certificate and provenance references). It separately resolved `lh3.googleusercontent.com` and listed IP addresses associated with Google infrastructure and other hosting networks.
+
+The report does not establish that these URLs or IP addresses were contacted by the app. Several are static documentation/schema/license references or embedded image metadata rather than application endpoints. SDK hostnames such as `sdk-api.apptracer.ru`, `trk.mail.ru` and `stats-dg.rustore.ru` should be recorded as strings found in the sample; their presence alone does not prove that Tracer is enabled, that a request was sent, or that personal data was transmitted. The dynamic-analysis limitation is decisive here.
+
+### Dropped-file result
+
+The only listed dropped item is:
+
+`/data/user/0/com.jestbox.app/app_webview/webview_data.lock`
+
+It is identified as a data file, not an executable. Its app-private WebView path and lock-file name are consistent with WebView runtime state. This finding does not establish a malicious payload drop.
+
+### Disposition and limitations
+
+- Record the **Non Malicious, 31/100** result as a favourable additional static-analysis opinion for the exact signed APK.
+- Do not treat the score as a probability of malware or as a security certification.
+- Do not treat the permission/API/ATT&CK indicators as confirmed runtime behaviour.
+- Do not infer C2, GPS exfiltration, camera capture, overlay abuse, root escalation, boot persistence, or malicious file creation from this report.
+- No source modification or APK rebuild is justified by these heuristic indicators alone.
+- This report does not replace dynamic network capture or targeted runtime verification; it explicitly failed to instrument or execute the APK.
+
+**Consolidated scanner position:** Hybrid Analysis reported Suspicious (35/100) with 0/27 AV engines flagging the sample as malicious; MobSF reported Grade A / Low Risk with 0 High findings; Zenbox reported Non Malicious (31/100) but no dynamic telemetry. The differing labels reflect different static-analysis heuristics and should be presented together, with their limitations, rather than averaged into a single score.
+
+**Evidence source:** user-provided Zenbox Android report generated 1 December 2026 00:30:52; exact APK identity verified by matching SHA-256.
