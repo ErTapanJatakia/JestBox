@@ -1,0 +1,144 @@
+name: CodeQL advanced analysis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "21 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        language:
+          - actions
+          - javascript-typescript
+          - java-kotlin
+          - python
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL for Java and Kotlin
+        if: matrix.language == 'java-kotlin'
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          languages: java-kotlin
+          build-mode: manual
+
+      - name: Initialize CodeQL for interpreted languages
+        if: matrix.language != 'java-kotlin'
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          languages: ${{ matrix.language }}
+
+      - name: Set up Node.js for generated Android project
+        if: matrix.language == 'java-kotlin'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Set up Java for Android Gradle build
+        if: matrix.language == 'java-kotlin'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Android SDK components
+        if: matrix.language == 'java-kotlin'
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          set -o pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install locked JavaScript dependencies
+        if: matrix.language == 'java-kotlin'
+        run: npm ci --no-audit --no-fund
+
+      - name: Prepare canonical offline web assets
+        if: matrix.language == 'java-kotlin'
+        run: npm run prepare:web
+
+      - name: Generate Capacitor Android project
+        if: matrix.language == 'java-kotlin'
+        run: npx cap add android
+
+      - name: Apply JestBox Android branding
+        if: matrix.language == 'java-kotlin'
+        run: node scripts/prepare-android-branding.mjs
+
+      - name: Synchronize Capacitor Android project
+        if: matrix.language == 'java-kotlin'
+        run: npx cap sync android
+
+      - name: Prepare RuStore native Java bridges
+        if: matrix.language == 'java-kotlin'
+        run: |
+          node scripts/prepare-android-rustore-review.mjs
+          node scripts/prepare-android-rustore-app-update.mjs
+          node scripts/prepare-android-rustore-push.mjs
+
+      - name: Apply Android security hardening
+        if: matrix.language == 'java-kotlin'
+        run: node scripts/prepare-android-security.mjs
+
+      - name: Prepare and verify RuStore update version
+        if: matrix.language == 'java-kotlin'
+        run: node scripts/prepare-android-release-version.mjs
+
+      - name: Configure resilient Maven Central mirror fallback
+        if: matrix.language == 'java-kotlin'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path("android")
+          mirror = 'maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }'
+          patched = 0
+          for path in root.rglob("*.gradle"):
+              source = path.read_text(encoding="utf-8")
+              if "mavenCentral()" not in source or mirror in source:
+                  continue
+              source = source.replace("mavenCentral()", mirror + "\n        mavenCentral()")
+              path.write_text(source, encoding="utf-8")
+              patched += 1
+          if patched == 0:
+              raise SystemExit("No generated Gradle Maven Central repository declarations were patched")
+          print(f"Configured Maven Central mirror fallback in {patched} Gradle file(s).")
+          PY
+
+      - name: Build generated Android app for CodeQL extraction
+        if: matrix.language == 'java-kotlin'
+        working-directory: android
+        run: ./gradlew --no-daemon --max-workers=2 assembleDebug
+
+      - name: Analyze with CodeQL
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          category: /language:${{ matrix.language }}
