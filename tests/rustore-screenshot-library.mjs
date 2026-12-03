@@ -41,9 +41,9 @@ const deviceProfiles = [
   { key: "phone", width: 432, height: 768, orientation: "portrait", maxBytes: 3 * 1024 * 1024 },
   { key: "tablet", width: 1280, height: 720, orientation: "landscape", maxBytes: 5 * 1024 * 1024 }
 ];
-const russianProfile = { code: "ru-RU", market: "russia", categoryIndexes: [1, 2, 3, 4, 5] };
+const russianProfile = { code: "ru-RU", market: "russia", categoryIndexes: [0, 1, 2, 3, 4] };
 const indiaProfiles = [
-  { code: "en-IN", market: "india", categoryIndexes: [4, 5, 6, 7, 8] },
+  { code: "en-IN", market: "india", categoryIndexes: [0, 1, 2, 3, 4] },
   { code: "hi-IN", market: "india", categoryIndexes: [4, 5, 6, 7, 8] },
   { code: "ur-IN", market: "india", categoryIndexes: [4, 5, 6, 7, 8] }
 ];
@@ -68,7 +68,8 @@ async function openApp(viewport, localeCode) {
   await page.locator("#launch-screen").click();
   await page.locator("#launch-screen").waitFor({ state: "hidden", timeout: 2500 });
   await page.locator("#joke-heading").waitFor({ state: "visible" });
-  return { page, errors };
+  const allCategoryLabel = await page.locator("#category-search").inputValue();
+  return { page, errors, allCategoryLabel };
 }
 
 async function setTheme(page, themeIndex) {
@@ -81,20 +82,22 @@ async function setTheme(page, themeIndex) {
   assert.equal(await page.locator("#settings-dialog").evaluate(dialog => dialog.open), false);
 }
 
-async function selectCategory(page, categoryIndex) {
+async function selectCategory(page, categoryIndex, allCategoryLabel) {
   const input = page.locator("#category-search");
   await input.fill("");
   const options = page.locator("#category-options button[role='option']");
-  const count = await options.count();
-  assert.ok(categoryIndex < count, "Requested category index must exist for this locale");
-  const category = (await options.nth(categoryIndex).innerText()).trim();
-  await options.nth(categoryIndex).click();
+  const labels = (await options.allTextContents()).map(label => label.trim());
+  const actual = labels.map((label, index) => ({ label, index })).filter(item => item.label !== allCategoryLabel);
+  assert.ok(categoryIndex < actual.length, "Requested joke category must exist for this locale");
+  const selected = actual[categoryIndex];
+  const category = selected.label;
+  await options.nth(selected.index).click();
   await page.locator("#joke-heading").waitFor({ state: "visible" });
   return category;
 }
 
-async function captureOne(page, errors, viewport, locale, categoryIndex, themeIndex, ordinal) {
-  const category = await selectCategory(page, categoryIndex);
+async function captureOne(page, errors, allCategoryLabel, viewport, locale, categoryIndex, themeIndex, ordinal) {
+  const category = await selectCategory(page, categoryIndex, allCategoryLabel);
   await setTheme(page, themeIndex);
   const state = await page.evaluate(() => ({
     lang: document.documentElement.lang,
@@ -135,11 +138,11 @@ try {
 
     // Russian set: five real joke categories, each captured in three distinct themes.
     for (let themePass = 0; themePass < 3; themePass++) {
-      const { page, errors } = await openApp(viewport, russianProfile.code);
+      const { page, errors, allCategoryLabel } = await openApp(viewport, russianProfile.code);
       try {
         for (let index = 0; index < russianProfile.categoryIndexes.length; index++) {
           const themeIndex = (themePass * 3 + index) % 10;
-          await captureOne(page, errors, viewport, russianProfile, russianProfile.categoryIndexes[index], themeIndex, ++ordinal);
+          await captureOne(page, errors, allCategoryLabel, viewport, russianProfile, russianProfile.categoryIndexes[index], themeIndex, ++ordinal);
         }
       } finally {
         await page.close();
@@ -149,11 +152,11 @@ try {
     // Indian set: five categories each in Indian English, Hindi, and Indian Urdu.
     for (let localeIndex = 0; localeIndex < indiaProfiles.length; localeIndex++) {
       const locale = indiaProfiles[localeIndex];
-      const { page, errors } = await openApp(viewport, locale.code);
+      const { page, errors, allCategoryLabel } = await openApp(viewport, locale.code);
       try {
         for (let index = 0; index < locale.categoryIndexes.length; index++) {
           const themeIndex = (localeIndex * 3 + index * 2) % 10;
-          await captureOne(page, errors, viewport, locale, locale.categoryIndexes[index], themeIndex, ++ordinal);
+          await captureOne(page, errors, allCategoryLabel, viewport, locale, locale.categoryIndexes[index], themeIndex, ++ordinal);
         }
       } finally {
         await page.close();
