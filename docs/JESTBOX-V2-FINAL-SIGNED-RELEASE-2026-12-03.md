@@ -85,3 +85,35 @@ Remaining release controls:
 5. Only after all other pending tasks are complete, proceed with the already-authorized conditional RuStore upload, moderation submission and publication.
 
 No RuStore upload, moderation submission or publication was performed by workflow run #46996879218.
+
+
+## Superseding signed-release evidence — 3 December 2026, 12:04 IST
+
+This addendum supersedes the earlier signing-run, artifact, checksum and source-commit references above. It records the latest independently inspected production-signed APK artifact.
+
+- Protected signing workflow: [run #47044484042](https://github.com/ErTapanJatakia/JestBox/actions/runs/47044484042), successful; all 15 substantive steps passed.
+- Signing source commit: `6726353196cc223126faae52a0a1493c4e534291`.
+- Production-signed APK artifact: [artifact #15688594146](https://github.com/ErTapanJatakia/JestBox/actions/runs/47044484042/artifacts/15688594146); uploaded artifact digest `sha256:29b53bba3e3c53e0f696690199abad4aae76e7061940679ff62bc497226e5ab2`.
+- Companion MobSF evidence artifact: [artifact #15690780247](https://github.com/ErTapanJatakia/JestBox/actions/runs/47044484042/artifacts/15690780247); uploaded artifact digest `sha256:e8032348ab7db5d22847e7c73cb0e265b7f34003cf514d93c652a00da2a2aefe`.
+- APK size: 16,010,267 bytes; package `com.jestbox.app`; version `1.2`; versionCode `3`.
+- Signed APK SHA-256 independently recomputed after downloading and extracting the artifact: `1fe42011468259d974a221fb1f897a58ac0d2ee272713645674eb72e3ac55e9f`. It matches the included checksum file and the APK hash in the signed-APK SBOM binding.
+- Signing certificate SHA-256: `bf24d400008bf790561b6a20e4724d95cbd312e9dd6a07a38d8872fb83dcc61f`; RSA 4096-bit; APK Signature Scheme v3 verified.
+- Packaged-manifest assessment: `passed`; minSdk 29; targetSdk 36; `allowBackup=false`; no sensitive permissions detected by the verifier. Exported RuStore push service and AndroidX services are explicitly reviewed in the report.
+- Signed-APK CycloneDX SBOM SHA-256: `cd734e2288ce81c1144688246064f5e220b4e01a8ec9f6e2a07888c91393a234`; 115 runtime components, 444 relationships, 14 components without declared licence metadata. The binding explicitly identifies the exact signed APK hash and source commit.
+- MobSF assessment is scoped to this exact signed APK; the existing report records score 66, zero High findings, nine Warning findings, two Informational findings and zero tracker detections. See the companion evidence artifact for the complete report.
+
+### Relationship to final main
+
+The final post-PR-165 main commit is `57006ba50d0d18adc5f694b58f2b502a7364cbe7`. A GitHub compare of signing source `6726353196cc223126faae52a0a1493c4e534291` to final main shows one subsequent commit, changing only:
+- `.github/workflows/android-release-sbom-validation.yml`
+- `.github/workflows/rustore-screenshot-library.yml`
+- `docs/RUSTORE-SCREENSHOT-LIBRARY-PLAN.md`
+- `docs/RUSTORE-STORE-LISTING-AND-ASO.md`
+- `scripts/android-release-sbom.init.gradle`
+- `tests/rustore-screenshot-library.mjs`
+
+No application runtime source, native bridge, joke content, package/version metadata, or production-signing workflow file changed in that comparison. Therefore the signed APK remains traceable to the immediately preceding source commit, and the final-main delta is non-runtime workflow/documentation/test scope. Do not mislabel the APK as having been built from commit `57006ba`; its exact source commit remains `6726353`.
+
+The post-merge unsigned candidate and SBOM validation run #47049086622 are separate CI evidence. Its unsigned APK hash must not be substituted for the signed APK hash above.
+
+The production-signed artifact is retained as a GitHub Actions artifact and has not been uploaded to RuStore. No moderation submission or publication is claimed by this addendum.

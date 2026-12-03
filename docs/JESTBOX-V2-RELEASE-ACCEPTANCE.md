@@ -277,3 +277,27 @@ This section supersedes the prior CI/evidence snapshot above and records the pos
 - Canonical-main CI, fresh unsigned release candidate/checksum, APK-bound CycloneDX SBOM, packaged-manifest verification and fresh RuStore SDK provenance are complete for SHA `c4524c91b4abecb0eef831714155142e4484a1e6`.
 - PR #161 is merged and no engineering PRs remain open. This documentation update itself will undergo normal PR checks and a final post-merge check cycle.
 - No RuStore Console upload, moderation submission or publication has occurred. The maintainer's existing conditional authorization permits those actions only after all other pending work is complete. Once this documentation update is merged and its required checks pass, the remaining sequence is final release-gate reconciliation followed by RuStore upload, moderation and publication.
+
+
+## Superseding release status — 3 December 2026
+
+This update supersedes earlier historical pending statements in this tracker where they conflict with the evidence below. Detailed signed-release checksums and provenance are recorded in [JESTBOX-V2-FINAL-SIGNED-RELEASE-2026-12-03.md](JESTBOX-V2-FINAL-SIGNED-RELEASE-2026-12-03.md).
+
+- Final main commit after PR #165: `57006ba50d0d18adc5f694b58f2b502a7364cbe7`.
+- Post-merge push workflows on that commit: **17/17 successful**, zero failures/cancellations/pending runs.
+- Open pull requests at latest check: **0**.
+- Protected production signing run #47044484042 succeeded from source commit `6726353196cc223126faae52a0a1493c4e534291`. The signed APK was independently downloaded and inspected; its checksum, v3 signature, original certificate identity, packaged manifest and APK-bound SBOM all match.
+- The one-commit delta from the signing source to final main contains only workflow, documentation, SBOM initialization and screenshot test changes; no application runtime source or release identity changed. The signed APK is correctly attributed to the earlier source SHA, not relabelled as built from final main.
+- The canonical-main unsigned release candidate run #47049086560 and SBOM validation run #47049086622 both succeeded. Their unsigned candidate is distinct from the production-signed APK and is not a substitute for it.
+- Screenshot library generation and listing curation are complete; the maintainer has confirmed curation is already done.
+- Physical-device acceptance remains maintainer-reported **13/13 passed**, including installation of the production-signed v1.2 update over v1.1 without uninstalling and retention of existing data.
+- RuStore upload, moderation submission and publication remain pending. The maintainer's conditional authorization applies only after all other release tasks are complete.
+
+### Remaining publication controls
+
+1. Complete the final listing and release-evidence cross-check; screenshot curation is not outstanding.
+2. Upload the exact production-signed APK and already-curated listing screenshots to RuStore Console.
+3. Submit for moderation only after the upload/listing validation succeeds.
+4. Publish after RuStore moderation acceptance.
+
+No additional physical-device acceptance is requested by this update. Deferred push-server functionality and optional Tracer reporting remain outside the v2 publication gate as previously documented.
