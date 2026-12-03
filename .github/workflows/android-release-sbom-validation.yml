@@ -98,8 +98,8 @@ jobs:
                       original = source
                       # Prioritize the Central mirror before Maven Central and the
                       # Plugin Portal to avoid its Central proxy on rate-limited runs.
-                      source = source.replace("gradlePluginPortal()", mirror + "\\n        gradlePluginPortal()")
-                      source = source.replace("mavenCentral()", mirror + "\\n        mavenCentral()")
+                      source = source.replace("gradlePluginPortal()", mirror + "\n        gradlePluginPortal()")
+                      source = source.replace("mavenCentral()", mirror + "\n        mavenCentral()")
                       if source != original:
                           path.write_text(source, encoding="utf-8")
                           patched.append(str(path))
@@ -115,7 +115,7 @@ jobs:
           if not patched:
               raise SystemExit("No Gradle repository declarations required mirror configuration")
           print("Configured Google-hosted Maven Central mirror ahead of Maven Central and the Plugin Portal in:")
-          print("\\n".join(patched))
+          print("\n".join(patched))
           PY
           cd android
           for attempt in 1 2 3 4 5; do
