@@ -122,7 +122,7 @@ jobs:
                   source = path.read_text(encoding="utf-8")
                   if "mavenCentral()" not in source or mirror in source:
                       continue
-                  source = source.replace("mavenCentral()", mirror + "\\n        mavenCentral()")
+                  source = source.replace("mavenCentral()", mirror + "\n        mavenCentral()")
                   path.write_text(source, encoding="utf-8")
                   patched.append(str(path))
           capacitor_build = Path("node_modules/@capacitor/android/capacitor/build.gradle")
@@ -131,7 +131,7 @@ jobs:
           if not patched:
               raise SystemExit("No Gradle Maven Central declarations required patching")
           print("Configured Google-hosted Maven Central mirror fallback in:")
-          print("\\n".join(patched))
+          print("\n".join(patched))
           PY
 
       - name: Assemble release APK
@@ -139,7 +139,19 @@ jobs:
         run: |
           set -euo pipefail
           cd android
-          ./gradlew --no-daemon --max-workers=2 assembleRelease
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon --max-workers=2 assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle-release.log"; then
+              break
+            else
+              status=$?
+            fi
+            if grep -q "Received status code 429" "$RUNNER_TEMP/gradle-release.log" && [[ "$attempt" -lt 3 ]]; then
+              echo "Maven Central rate-limited dependency resolution (HTTP 429); retrying after backoff."
+              sleep "$((attempt * 20))"
+            else
+              exit "$status"
+            fi
+          done
           cd ..
           APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
           test -s "$APK"
