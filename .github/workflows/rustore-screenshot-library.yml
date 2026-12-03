@@ -1,6 +1,8 @@
 name: JestBox RuStore screenshot library
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
   workflow_call:
 
