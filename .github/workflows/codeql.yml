@@ -95,6 +95,9 @@ jobs:
         if: matrix.language == 'java-kotlin'
         run: npx cap sync android
 
+      - name: Harden Capacitor legacy bridge response serialization
+        run: node scripts/capacitor-message-handler-hardening.mjs
+
       - name: Prepare RuStore native Java bridges
         if: matrix.language == 'java-kotlin'
         run: |
