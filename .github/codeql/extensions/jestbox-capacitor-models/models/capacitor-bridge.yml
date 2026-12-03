@@ -1,0 +1,9 @@
+# The helper returns a JSON-quoted JavaScript string literal. It is used only
+# as the argument to JSON.parse inside a fixed Capacitor.fromNative call.
+# This barrier is deliberately scoped to the private helper in MessageHandler.
+extensions:
+  - addsTo:
+      pack: codeql/java-all
+      extensible: barrierModel
+    data:
+      - ["com.getcapacitor", "MessageHandler", false, "quoteForJavascript", "(String)", "", "ReturnValue", "js-injection", "manual"]
