@@ -75,6 +75,9 @@ jobs:
       - name: Synchronize native project
         run: npx cap sync android
 
+      - name: Harden Capacitor legacy bridge response serialization
+        run: node scripts/capacitor-message-handler-hardening.mjs
+
       - name: Prepare RuStore Review SDK bridge
         run: |
           node scripts/prepare-android-rustore-review.mjs
