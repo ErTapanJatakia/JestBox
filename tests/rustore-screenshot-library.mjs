@@ -41,11 +41,11 @@ const deviceProfiles = [
   { key: "phone", width: 432, height: 768, orientation: "portrait", maxBytes: 3 * 1024 * 1024 },
   { key: "tablet", width: 1280, height: 720, orientation: "landscape", maxBytes: 5 * 1024 * 1024 }
 ];
-const localeProfiles = [
-  { code: "ru-RU", market: "russia", categoryIndexes: [1, 2, 3, 4, 5], themeIndexes: [0, 2, 4, 6, 8] },
-  { code: "en-IN", market: "india", categoryIndexes: [4, 5, 6, 7, 8], themeIndexes: [1, 3, 5, 7, 9] },
-  { code: "hi-IN", market: "india", categoryIndexes: [4, 5, 6, 7, 8], themeIndexes: [0, 2, 4, 6, 8] },
-  { code: "ur-IN", market: "india", categoryIndexes: [4, 5, 6, 7, 8], themeIndexes: [1, 3, 5, 7, 9] }
+const russianProfile = { code: "ru-RU", market: "russia", categoryIndexes: [1, 2, 3, 4, 5] };
+const indiaProfiles = [
+  { code: "en-IN", market: "india", categoryIndexes: [4, 5, 6, 7, 8] },
+  { code: "hi-IN", market: "india", categoryIndexes: [4, 5, 6, 7, 8] },
+  { code: "ur-IN", market: "india", categoryIndexes: [4, 5, 6, 7, 8] }
 ];
 
 async function openApp(viewport, localeCode) {
@@ -98,11 +98,9 @@ async function captureOne(page, errors, viewport, locale, categoryIndex, themeIn
   await setTheme(page, themeIndex);
   const state = await page.evaluate(() => ({
     lang: document.documentElement.lang,
-    dir: document.documentElement.dir || "ltr",
     width: document.documentElement.scrollWidth,
     viewportWidth: innerWidth,
-    heading: document.querySelector("#joke-heading")?.textContent?.trim() || "",
-    category: document.querySelector("#joke-category")?.textContent?.trim() || ""
+    heading: document.querySelector("#joke-heading")?.textContent?.trim() || ""
   }));
   assert.equal(state.lang, locale.code, "Screenshot locale must match requested locale");
   assert.equal(state.width, state.viewportWidth, "No horizontal overflow");
@@ -114,7 +112,6 @@ async function captureOne(page, errors, viewport, locale, categoryIndex, themeIn
   await page.screenshot({ path, fullPage: false, animations: "disabled" });
   const bytes = await readFile(path);
   assert.ok(bytes.length <= viewport.maxBytes, file + ": exceeds RuStore file-size limit");
-  const sha256 = createHash("sha256").update(bytes).digest("hex");
   manifest.push({
     device: viewport.key,
     width: viewport.width,
@@ -126,7 +123,7 @@ async function captureOne(page, errors, viewport, locale, categoryIndex, themeIn
     themeIndex: themeIndex + 1,
     file,
     bytes: bytes.length,
-    sha256
+    sha256: createHash("sha256").update(bytes).digest("hex")
   });
   console.log(`PASS ${viewport.key} ${locale.code} ${category} theme=${themeIndex + 1} ${file}`);
 }
@@ -134,45 +131,40 @@ async function captureOne(page, errors, viewport, locale, categoryIndex, themeIn
 try {
   browser = await chromium.launch({ headless: true });
   for (const viewport of deviceProfiles) {
-    let deviceCount = 0;
-    for (const locale of localeProfiles) {
-      const { page, errors } = await openApp(viewport, locale.code);
+    let ordinal = 0;
+
+    // Russian set: five real joke categories, each captured in three distinct themes.
+    for (let themePass = 0; themePass < 3; themePass++) {
+      const { page, errors } = await openApp(viewport, russianProfile.code);
       try {
-        for (let index = 0; index < locale.categoryIndexes.length; index++) {
-          await captureOne(
-            page, errors, viewport, locale,
-            locale.categoryIndexes[index],
-            locale.themeIndexes[index],
-            ++deviceCount
-          );
+        for (let index = 0; index < russianProfile.categoryIndexes.length; index++) {
+          const themeIndex = (themePass * 3 + index) % 10;
+          await captureOne(page, errors, viewport, russianProfile, russianProfile.categoryIndexes[index], themeIndex, ++ordinal);
         }
       } finally {
         await page.close();
       }
     }
-    assert.equal(deviceCount, 20, viewport.key + " must have 20 locale/category captures");
-  }
-  // Add ten more Indian-market captures per device, using the three India locales and
-  // rotating across all ten themes. This makes each device library 30 images total.
-  for (const viewport of deviceProfiles) {
-    let ordinal = 20;
-    for (let theme = 0; theme < 10; theme++) {
-      const locale = localeProfiles[1 + (theme % 3)];
+
+    // Indian set: five categories each in Indian English, Hindi, and Indian Urdu.
+    for (let localeIndex = 0; localeIndex < indiaProfiles.length; localeIndex++) {
+      const locale = indiaProfiles[localeIndex];
       const { page, errors } = await openApp(viewport, locale.code);
       try {
-        await captureOne(page, errors, viewport, locale, 4 + (theme % 5), theme, ++ordinal);
+        for (let index = 0; index < locale.categoryIndexes.length; index++) {
+          const themeIndex = (localeIndex * 3 + index * 2) % 10;
+          await captureOne(page, errors, viewport, locale, locale.categoryIndexes[index], themeIndex, ++ordinal);
+        }
       } finally {
         await page.close();
       }
     }
-    assert.equal(ordinal, 30, viewport.key + " must have exactly 30 captures");
-  }
 
-  for (const viewport of deviceProfiles) {
+    assert.equal(ordinal, 30, viewport.key + " must have exactly 30 captures");
     const captures = manifest.filter(item => item.device === viewport.key);
     assert.equal(captures.length, 30, viewport.key + " screenshot count");
-    assert.ok(captures.some(item => item.locale === "ru-RU"), "Russian-market screenshots required");
-    assert.ok(captures.some(item => item.market === "india"), "Indian-market screenshots required");
+    assert.equal(captures.filter(item => item.market === "russia").length, 15, "15 Russian screenshots required");
+    assert.equal(captures.filter(item => item.market === "india").length, 15, "15 Indian-market screenshots required");
     assert.equal(new Set(captures.map(item => item.themeIndex)).size, 10, "All ten themes must be represented");
   }
 
@@ -181,6 +173,7 @@ try {
     captureMethod: "Playwright Chromium rendering the actual application UI; no mock screens or OS chrome",
     total: manifest.length,
     deviceCounts: { phone: 30, tablet: 30 },
+    marketCountsPerDevice: { russia: 15, india: 15 },
     locales: ["ru-RU", "en-IN", "hi-IN", "ur-IN"],
     themesRepresented: 10,
     screenshots: manifest
