@@ -1,3 +1,5 @@
+> **Screenshot plan update (3 December 2026):** The earlier five-image concept below is superseded by the expanded 60-image Russian/Indian Phone and Tablet library. See [RUSTORE-SCREENSHOT-LIBRARY-PLAN.md](RUSTORE-SCREENSHOT-LIBRARY-PLAN.md). RuStore currently accepts up to 10 screenshots per device group; the 60-image set is a retained source library from which the strongest 10 per device group will be selected.
+
 # RuStore listing and install-conversion plan — JestBox
 
 **Status:** Draft for the next RuStore Console listing review; not submitted  
