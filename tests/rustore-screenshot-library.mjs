@@ -44,8 +44,8 @@ const deviceProfiles = [
 const russianProfile = { code: "ru-RU", market: "russia", categoryIndexes: [0, 1, 2, 3, 4] };
 const indiaProfiles = [
   { code: "en-IN", market: "india", categoryIndexes: [0, 1, 2, 3, 4] },
-  { code: "hi-IN", market: "india", categoryIndexes: [4, 5, 6, 7, 8] },
-  { code: "ur-IN", market: "india", categoryIndexes: [4, 5, 6, 7, 8] }
+  { code: "hi-IN", market: "india", categoryIndexes: [0, 1, 2, 3, 4] },
+  { code: "ur-IN", market: "india", categoryIndexes: [0, 1, 2, 3, 4] }
 ];
 
 async function openApp(viewport, localeCode) {
