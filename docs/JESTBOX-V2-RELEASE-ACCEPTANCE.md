@@ -196,3 +196,33 @@ This update supersedes the earlier canonical-main SHA and evidence snapshot abov
 - Physical-device acceptance remains passed 13/13, including production-signed v1.2 installation over v1.1 without uninstalling and retention of existing data.
 - **Evidence freeze is complete for canonical main SHA `da914b2a6881806866dfe1d34beff0313cc85a9`.** This freeze is an engineering/evidence milestone, not RuStore submission or publication.
 - RuStore Console upload, moderation submission and publication have not occurred. They remain gated until all other pending work is complete, under the maintainer's existing conditional authorization.
+
+
+## Superseding canonical-main CI and release-evidence confirmation — 3 December 2026
+
+This section records the post-merge validation of the exact canonical-main commit created by merging PR #159. It supersedes the previous statement that post-merge CI was still pending. It is a documentation/evidence update; it does not change application source or binary inputs.
+
+### Canonical main and complete check-run snapshot
+
+- Canonical `main` SHA: `fe2f1adbb80826a328b68eb38d091f7f9d403283` (PR #159, documentation-only).
+- Exact SHA check-run enumeration: **19/19 successful**, zero failures, zero queued or in-progress checks.
+- Open pull requests at verification: **zero**.
+- Successful workflows include Android release candidate, Android release SBOM validation, Android debug build, CodeQL (Java/Kotlin, JavaScript/TypeScript, Python and Actions), OWASP ZAP, Gitleaks, OSV-Scanner, Trivy, DevSkim, njsscan, zizmor, OpenSSF Scorecard, Syft, actionlint, JestBox validation and tablet responsive validation.
+
+### Fresh release candidate and APK-bound SBOM on this SHA
+
+- Android release-candidate workflow [#47021489842](https://github.com/ErTapanJatakia/JestBox/actions/runs/47021489842) succeeded. Retained artifact `jestbox-android-unsigned-release-candidate`, ID `15680640242`, contains `app-release-unsigned.apk` and its checksum. APK size: **15,931,268 bytes**. SHA-256: `d5c33da29bfa7a37fa322b173c96c3f0120ac9c605d9a9756e479e22b8360506`. The workflow independently computed the checksum and uploaded the APK/checksum pair. This is an unsigned candidate, not a production-distributable APK.
+- The release workflow passed source regression tests, canonical package identity checks, release APK assembly, release flags/assets/alignment validation, and artifact upload.
+- Android release SBOM validation workflow [#47021489834](https://github.com/ErTapanJatakia/JestBox/actions/runs/47021489834) succeeded. Artifact `jestbox-android-release-sbom-validation`, ID `15679626465`, contains the CycloneDX 1.6 runtime SBOM, APK/SBOM binding and packaged-manifest report.
+- The binding records APK SHA-256 `d5c33da29bfa7a37fa322b173c96c3f0120ac9c605d9a9756e479e22b8360506` and SBOM SHA-256 `e03316f16ec633ec0903707af58828999eeddd71abc4dbc73d2d942b078cfb8a`. The SBOM validation step succeeded and bound the SBOM to the exact unsigned APK.
+- The exact packaged-manifest verifier passed on the same APK: package `com.jestbox.app`; minSdk 29; targetSdk 36; `allowBackup=false`; no sensitive permissions detected; no explicit cleartext allowance. The workflow also checked APK alignment and required packaged assets.
+- Fresh RuStore SDK provenance artifact `jestbox-rustore-sdk-provenance`, ID `15679246557`, was generated from this same release dependency resolution. Its uploaded ZIP SHA-256 digest is `66a41595ebacd25f7005e77f4ace93571c93c8979dfb72a3a768af6b3a3abe82`. It includes dependency coordinates, POMs, AAR manifest extracts and hashes, merged manifests and the manifest-merger report. Tracer Lite remains a transitive dependency through RuStore Push; no standalone Tracer activation is asserted.
+- Source SBOM workflow [#47021489951](https://github.com/ErTapanJatakia/JestBox/actions/runs/47021489951) also succeeded and retained source inventory artifact #15680455121.
+
+### Production-signed APK relationship and acceptance boundary
+
+- The separately verified production-signed APK remains SHA-256 `2941cf6cd12c70b4a4b802e2039eff3289cfc1b79e0ff156eadf8dfa7a103b23`, signed with the established production certificate SHA-256 `bf24d400008bf790561b6a20e4724d95cbd312e9dd6a07a38d8872fb83dcc61f`.
+- That signed APK was built from source SHA `80e587ca25e10eb4dc6fa1a069f21a0524533d01`. PRs #157, #158, #159 and this evidence update are documentation-only; no application source/build inputs changed after that signed build. The fresh unsigned candidate hash remains identical to the previously inspected unsigned candidate. This supports the established source-equivalence assessment; it does not relabel the unsigned candidate as signed or claim a new signing operation.
+- Physical-device acceptance remains passed **13/13**, including installation of production-signed v1.2 over v1.1 without uninstalling and retention of existing data.
+- **Canonical-main CI and release evidence generation are complete for SHA `fe2f1adbb80826a328b68eb38d091f7f9d403283`.** This evidence update itself will require its own PR checks and post-merge canonical-main check cycle.
+- RuStore Console upload, moderation submission and publication have not occurred. They remain gated until all other pending work is complete, under the maintainer's existing conditional authorization.
