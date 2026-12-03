@@ -80,7 +80,6 @@ jobs:
           node scripts/prepare-android-rustore-push.mjs
           node scripts/prepare-android-security.mjs
           node scripts/prepare-android-release-version.mjs
-          cd android
           python3 - <<'PY'
           from pathlib import Path
 
@@ -94,7 +93,7 @@ jobs:
                   source = path.read_text(encoding="utf-8")
                   if "mavenCentral()" not in source or mirror in source:
                       continue
-                  source = source.replace("mavenCentral()", mirror + "\\n        mavenCentral()")
+                  source = source.replace("mavenCentral()", mirror + "\n        mavenCentral()")
                   path.write_text(source, encoding="utf-8")
                   patched.append(str(path))
           capacitor_build = Path("node_modules/@capacitor/android/capacitor/build.gradle")
@@ -103,7 +102,7 @@ jobs:
           if not patched:
               raise SystemExit("No Gradle Maven Central declarations required patching")
           print("Configured Google-hosted Maven Central mirror fallback in:")
-          print("\\n".join(patched))
+          print("\n".join(patched))
           PY
           cd android
           for attempt in 1 2 3; do
@@ -119,7 +118,6 @@ jobs:
               exit "$status"
             fi
           done
-          cd ..
           cd ..
           APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
           test -s "$APK"
