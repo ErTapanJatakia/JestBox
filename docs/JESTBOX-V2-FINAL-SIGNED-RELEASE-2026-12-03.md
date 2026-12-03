@@ -117,3 +117,28 @@ No application runtime source, native bridge, joke content, package/version meta
 The post-merge unsigned candidate and SBOM validation run #47049086622 are separate CI evidence. Its unsigned APK hash must not be substituted for the signed APK hash above.
 
 The production-signed artifact is retained as a GitHub Actions artifact and has not been uploaded to RuStore. No moderation submission or publication is claimed by this addendum.
+
+
+## Final post-PR-166 main-branch validation — 3 December 2026, 13:30 IST
+
+This addendum supersedes the earlier post-PR-165 workflow snapshot above. It records the completed main-branch validation after PR #166 was merged.
+
+- PR #166, [docs: reconcile final signed v2 release evidence](https://github.com/ErTapanJatakia/JestBox/pull/166), merged at 2026-12-03 07:06:27 UTC as commit `e1c89c26e136c94d57844b1c40bb2533160f05e7`.
+- All **16/16** push-triggered workflows for that exact main commit completed successfully; zero failed, cancelled, or pending runs. This includes the Android release candidate, Android debug build, JestBox validation, CodeQL, Gitleaks, Trivy, OSV-Scanner, OpenSSF Scorecard, OWASP ZAP, DevSkim, njsscan, actionlint, zizmor, Syft, tablet screenshot validation, and Android release SBOM validation.
+- Open pull requests at the final check: **0**.
+
+### Final-main unsigned release and SBOM validation
+
+- Android release SBOM validation: [run #47055247066](https://github.com/ErTapanJatakia/JestBox/actions/runs/47055247066), successful. All job steps passed, including locked dependency installation and regression tests, unsigned release build, exact packaged-manifest verification, CycloneDX generation, APK/SBOM binding, RuStore SDK provenance collection, and both evidence uploads.
+- Unsigned SBOM/manifest artifact: [artifact #15695707922](https://github.com/ErTapanJatakia/JestBox/actions/runs/47055247066/artifacts/15695707922); uploaded artifact digest `sha256:2ec9607a36f102023d7f34a3c9d0f32780248fe80374d00e895c8794002e3b7a`.
+- RuStore SDK provenance artifact: [artifact #15696560273](https://github.com/ErTapanJatakia/JestBox/actions/runs/47055247066/artifacts/15696560273); uploaded artifact digest `sha256:544ec6e0053da5d334e1367605ab537c5c10e34c608871da314d9b214b3c6ece`.
+- Binding source commit: `e1c89c26e136c94d57844b1c40bb2533160f05e7`; package `com.jestbox.app`; version `1.2`; versionCode `3`.
+- Unsigned APK SHA-256 recorded by the binding: `ba6638200d906946e5fedf1a08304baa5799ba031f2b4f4e3ca63b1c9145f49d`; APK size 15,931,072 bytes.
+- CycloneDX 1.6 SBOM SHA-256: `bd632cde9fe007e0f8fc5c3e26c6cb067717c96d0b909a3124f9c7c838db66b2`. The hash was independently recomputed from the artifact and matches the binding.
+- Runtime inventory: 115 components, 115 Maven components, 74 AndroidX components, 444 dependency relationships; 14 components lack declared licence metadata. Missing licence metadata remains disclosed, not inferred.
+- The packaged-manifest report result is `passed`: minSdk 29, targetSdk 36, `allowBackup=false`, no explicit cleartext allowance, and no sensitive permissions detected by the verifier. The RuStore Push messaging service and AndroidX exported services/receivers are documented with their expected actions or required permissions.
+- The provenance archive contains resolved release runtime dependencies, RuStore SDK POMs, AAR manifest extracts and hashes, merged manifests, manifest-merger report, and dependency tree. The Tracer Lite dependency remains identified as transitive through RuStore Push; no standalone Tracer activation is asserted.
+
+**Evidence boundary:** this run validates an unsigned candidate and its runtime dependency graph. Its APK hash is not the production-signed APK hash and must not replace the signed APK SHA-256 recorded in the preceding signed-release addendum. The production-signed v1.2 artifact remains the separately verified release artifact built from source commit `6726353196cc223126faae52a0a1493c4e534291`; no application-runtime change is implied by the documentation/workflow merge.
+
+The production-signed APK has not been uploaded to RuStore. No moderation submission or publication is claimed.
