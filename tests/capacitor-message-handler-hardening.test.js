@@ -4,25 +4,32 @@ import { hardenMessageHandler } from "../scripts/capacitor-message-handler-harde
 
 const vulnerable = 'final String runScript = "window.Capacitor.fromNative(" + data.toString() + ")";';
 
-test("Capacitor legacy bridge safely quotes JSON before JavaScript evaluation", () => {
-  const source = [
-    "private void legacySendResponseMessage(PluginResult data) {",
-    "    " + vulnerable,
-    "    final WebView webView = this.webView;",
-    "    webView.post(() -> webView.evaluateJavascript(runScript, null));",
+function fixture(expression = vulnerable) {
+  return [
+    "public class MessageHandler {",
+    "    private void legacySendResponseMessage(PluginResult data) {",
+    "        " + expression,
+    "        final WebView webView = this.webView;",
+    "        webView.post(() -> webView.evaluateJavascript(runScript, null));",
+    "    }",
     "}"
   ].join("\n");
-  const result = hardenMessageHandler(source);
-  assert.ok(result.includes("org.json.JSONObject.quote(data.toString())"));
+}
+
+test("Capacitor legacy bridge uses a dedicated JSON-to-JavaScript string encoder", () => {
+  const result = hardenMessageHandler(fixture());
+  assert.ok(result.includes("private static String quoteForJavascript(String value)"));
+  assert.ok(result.includes("return org.json.JSONObject.quote(value);"));
+  assert.ok(result.includes("quoteForJavascript(data.toString())"));
   assert.ok(result.includes('window.Capacitor.fromNative(JSON.parse(" + serializedData + "))'));
   assert.ok(!result.includes(vulnerable));
 });
 
 test("Capacitor bridge patch is idempotent", () => {
-  const once = hardenMessageHandler("    " + vulnerable);
+  const once = hardenMessageHandler(fixture());
   assert.equal(hardenMessageHandler(once), once);
 });
 
 test("Capacitor bridge patch fails closed on unexpected upstream source", () => {
-  assert.throws(() => hardenMessageHandler("private void legacySendResponseMessage(PluginResult data) {}"), /Refusing an unreviewed vendor-source patch/);
+  assert.throws(() => hardenMessageHandler(fixture("final String runScript = buildScript(data);")), /Refusing an unreviewed vendor-source patch/);
 });
