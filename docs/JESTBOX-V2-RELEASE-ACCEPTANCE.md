@@ -125,3 +125,45 @@ This section supersedes the earlier historical signing/publication status above.
 - The nine warnings include exported-component heuristics, hardcoded-value heuristics, raw SQL and weak-RNG patterns in RuStore/VK/Tracer/Capacitor SDK code, external-storage/temp-file patterns, and seven generic hardcoded-secret string matches. Those seven strings are not confirmed credentials; targeted source/SDK provenance triage remains open. Do not blanket-dismiss them or claim a verified secret leak. The two informational findings concern logging and app-directory writes. Positive indicators include certificate pinning and root-detection code.
 - MobSF is static analysis, not dynamic testing or a penetration test. No network-security findings and zero detected trackers are scanner observations, not proof that no runtime data flow exists.
 - Protected signing, checksum/certificate verification and signed evidence generation are complete. Final documentation freeze and RuStore Console upload/moderation/publication remain. No store upload or publication occurred in this workflow.
+
+
+
+## Superseding canonical-main CI, release-candidate and MobSF provenance update — 3 December 2026
+
+This section supersedes the earlier statement that seven MobSF hardcoded-secret matches still required provenance triage, and updates the post-PR #157 canonical-main evidence position. Earlier evidence remains historical where its source SHA differs.
+
+### Canonical-main validation and unsigned release evidence
+
+- PR #157 was merged by squash. Canonical `main` is `0946238a6c1ba9523696b0a3369175ec642c942d`.
+- The exact canonical-main commit completed **19/19 check runs successfully**, with zero failures and zero pending checks. This includes Android release-candidate validation, unsigned release/SBOM validation, Android debug build, Java/Kotlin CodeQL, JavaScript/TypeScript and Actions/Python CodeQL, OWASP ZAP, tablet-browser validation, dependency/security scans, workflow lint and smoke tests. Open PR count at verification: zero.
+- Android release-candidate run [#47012481567](https://github.com/ErTapanJatakia/JestBox/actions/runs/47012481567) succeeded. Artifact `jestbox-android-unsigned-release-candidate`, ID `15675956363`, contains `app-release-unsigned.apk` (15,931,268 bytes) and its checksum. APK SHA-256: `d5c33da29bfa7a37fa322b173c96c3f0120ac9c605d9a9756e479e22b8360506`; independently recomputed bytes match the checksum file. The APK is unsigned and is not a production distribution artifact.
+- Android release SBOM validation run [#47012481577](https://github.com/ErTapanJatakia/JestBox/actions/runs/47012481577) succeeded. Artifact `jestbox-android-release-sbom-validation`, ID `15674502648`, contains CycloneDX 1.6 SBOM, APK/SBOM binding and packaged-manifest report. The binding identifies the same unsigned APK SHA-256, source SHA `0946238a6c1ba9523696b0a3369175ec642c942d`, package `com.jestbox.app`, version 1.2 / versionCode 3, and Gradle `:app` `releaseRuntimeClasspath`. SBOM SHA-256: `dfcff77dc482ca6678eb0073f485b86979b988f4065aa69010a037056a6b33cd`; 115 components, 444 relationships, 14 components without declared licence metadata. The SBOM hash was independently recomputed and matches its binding.
+- The exact packaged-manifest report passed: minSdk 29, targetSdk 36, `allowBackup=false`, no sensitive permissions detected, no explicit cleartext allowance, and the exported RuStore Push messaging service / AndroidX Work components are documented with their required actions or permissions.
+- Refreshed RuStore SDK provenance artifact `jestbox-rustore-sdk-provenance`, ID `15674662456`, records dependency coordinates, POMs, AAR manifest extracts, hashes, merged manifest and manifest-merger report. Its artifact SHA-256 is `8388a2bf2f6ca8526dce8f10477cdeb7d06ffc91b6660d3bbdb51cae3b93426c`.
+- The Android debug workflow [#47012481617](https://github.com/ErTapanJatakia/JestBox/actions/runs/47012481617) also succeeded and retained artifact #15675712408. This is a debug artifact, not the production-signed release.
+
+### MobSF hardcoded-string provenance triage — resolved
+
+The seven MobSF generic hardcoded-secret string matches in the exact production-signed APK report were mapped to their DEX class/method locations in the refreshed unsigned release candidate and corroborated against the resolved dependency/source context:
+
+| MobSF string | DEX attribution | Assessment |
+|---|---|---|
+| `49f946663a8deb7054212b8adda248c6` | `androidx.work.impl.WorkDatabase_Impl.createOpenHelper` | Room-generated database schema identity metadata (current/legacy identity-hash pair is present in the same generated helper), not a credential |
+| `c103703e120ae8cc73c9248622f3cd1e` | `androidx.work.impl.WorkDatabase_Impl.createOpenHelper` | Room-generated database schema identity metadata, not a credential |
+| `5e41ace0-e748-11f1-bca5-fd04850a9543` | `ru.rustore.sdk.pushclient.TracerLibraryManifest.buildUuid` | SDK build UUID metadata, not an authentication secret |
+| `661F20828EF780DE0B79BC59F26A30864316355F30E4F91CFA14A20791839914` and lowercase equivalent | `com.vk.push.core.ipc.RuStore.getAppInfo` and `ru.rustore.sdk.appupdate.o0.a` | The same 64-character SHA-256 digest in different letter case. The SDK method context includes package IDs `ru.vk.store` / `ru.vk.store.qa`, `SHA-256` and digest operations; this is SDK signing-certificate identity verification material, not an app credential |
+| `ede11cc1950c698f92325ffba8a7c1152943d6f19ea714e2496703050395edb8` | `ru.rustore.sdk.appupdate.o0.a` | The companion SDK SHA-256 signing-certificate identity digest associated with the QA package verification path, not an app credential |
+| `NzXZQN6scIGdWBTfSl6nyzbC62vjxFhS` | `com.jestbox.app.JestBoxApplication.onCreate` | RuStore Push project identifier injected by the repository's push preparation script and passed to the SDK initializer. The versioned Push SDK guide identifies this value as a project ID; it is not the server-side service token |
+
+The uppercase/lowercase digest pair is one value, so the seven scanner matches resolve to six distinct values. No private key, server-side Push service token, password, or confirmed credential was identified among them. These findings are therefore **provenance-resolved scanner heuristics**, not seven secret exposures. Keep the original MobSF warnings in the report history; do not describe them as suppressed scanner findings or blanket-dismiss unrelated warnings.
+
+### Transitive Tracer dependency note
+
+The refreshed runtime dependency graph shows that RuStore Push SDK 7.6.1 brings in `ru.ok.tracer:tracer-lite-crash-report:1.1.7` and its Tracer support modules transitively through `push-core`. The app's `JestBoxApplication` extends Android `Application` and does not implement Tracer's `HasTracerConfiguration`; the packaged merged manifest contains no Tracer auto-initializer component. The current source/manifest evidence therefore shows no app-level Tracer configuration or explicit activation. This is not a standalone Tracer integration; keep that feature deferred and revisit if app code adds Tracer configuration or new evidence shows activation. The dependency's presence is recorded for transparency rather than treated as proof of active crash/ANR reporting.
+
+### Evidence disposition
+
+- Canonical-main CI, unsigned release assembly, checksum, packaged-manifest verification, APK-bound SBOM and SDK provenance are complete for source SHA `0946238a6c1ba9523696b0a3369175ec642c942d`.
+- The seven MobSF hardcoded-string matches have been attributed; no confirmed secret leak was found. The other MobSF warnings remain scanner observations and retain their separate review status. MobSF remains static analysis, not dynamic testing or a human-led penetration test.
+- The previously accepted production-signed APK remains bound to the same app source code; PR #157 and this documentation update are documentation-only changes. The exact production-signed APK and certificate evidence recorded in the preceding section remain the production-signature acceptance evidence. The fresh unsigned candidate is not a replacement for that signed APK.
+- Release evidence freeze can proceed after this documentation update is merged and its checks pass. RuStore upload, moderation submission and publication remain gated until all other pending work is complete, under the maintainer's existing conditional authorization.
