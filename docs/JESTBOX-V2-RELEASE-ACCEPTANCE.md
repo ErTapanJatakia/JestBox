@@ -167,3 +167,32 @@ The refreshed runtime dependency graph shows that RuStore Push SDK 7.6.1 brings 
 - The seven MobSF hardcoded-string matches have been attributed; no confirmed secret leak was found. The other MobSF warnings remain scanner observations and retain their separate review status. MobSF remains static analysis, not dynamic testing or a human-led penetration test.
 - The previously accepted production-signed APK remains bound to the same app source code; PR #157 and this documentation update are documentation-only changes. The exact production-signed APK and certificate evidence recorded in the preceding section remain the production-signature acceptance evidence. The fresh unsigned candidate is not a replacement for that signed APK.
 - Release evidence freeze can proceed after this documentation update is merged and its checks pass. RuStore upload, moderation submission and publication remain gated until all other pending work is complete, under the maintainer's existing conditional authorization.
+
+
+## Superseding canonical-main evidence freeze — 3 December 2026
+
+This update supersedes the earlier canonical-main SHA and evidence snapshot above. It records fresh CI and release evidence generated from the exact current canonical-main commit.
+
+### Canonical main and CI
+
+- Canonical `main` source SHA: `da914b2a6881806866dfe1d34beff0313cc85a9a` (PR #158 documentation-only merge).
+- Current-main check suite: **20/20 successful**, zero failures, zero pending checks. This includes Android release-candidate build, unsigned release/SBOM validation, Android debug build, Java/Kotlin and JavaScript/TypeScript/Python/Actions CodeQL, OWASP ZAP, tablet-browser validation, Gitleaks, OSV-Scanner, Trivy, DevSkim, njsscan, zizmor, OpenSSF Scorecard, Syft, actionlint and smoke tests.
+- Final transient-artifact cleanup run [#47020485266](https://github.com/ErTapanJatakia/JestBox/actions/runs/47020485266) also completed successfully.
+- Open pull requests at verification: zero.
+
+### Fresh release candidate and SBOM — exact current source SHA
+
+- Android release-candidate run [#47018840533](https://github.com/ErTapanJatakia/JestBox/actions/runs/47018840533) succeeded. Artifact `jestbox-android-unsigned-release-candidate`, ID `15678453361`, contains `app-release-unsigned.apk` (15,931,268 bytes) and its checksum. APK SHA-256: `d5c33da29bfa7a37fa322b173c96c3f0120ac9c605d9a9756e479e22b8360506`; independently recomputed bytes match the checksum file.
+- Android release SBOM validation run [#47018840459](https://github.com/ErTapanJatakia/JestBox/actions/runs/47018840459) succeeded. Artifact `jestbox-android-release-sbom-validation`, ID `15677434148`, contains CycloneDX 1.6 SBOM, APK/SBOM binding and packaged-manifest report.
+- The binding identifies source SHA `da914b2a6881806866dfe1d34beff0313cc85a9`, package `com.jestbox.app`, version 1.2 / versionCode 3, and Gradle `:app` `releaseRuntimeClasspath`. It binds APK SHA-256 `d5c33da29bfa7a37fa322b173c96c3f0120ac9c605d9a9756e479e22b8360506` to SBOM SHA-256 `734a337c9ba96ded6590d071a5de63a535a732639371bea2061bb94c3c1552f6`. Both hashes were independently recomputed from the downloaded artifact bytes and match the binding.
+- The current SBOM contains 115 components and 444 relationships; 14 components have no declared licence metadata. Missing licence metadata is reported, not inferred or silently assigned.
+- The packaged-manifest report passed: minSdk 29, targetSdk 36, `allowBackup=false`, no sensitive permissions detected, and no explicit cleartext allowance. Exported RuStore Push messaging and AndroidX Work components are documented with required actions/permissions.
+- Fresh RuStore SDK provenance artifact `jestbox-rustore-sdk-provenance`, ID `15677728979`, records dependency coordinates, POMs, AAR manifest extracts, hashes, merged manifest and manifest-merger report. The resolved runtime dependency tree continues to show Tracer Lite 1.1.7 transitively through RuStore Push; no standalone Tracer activation is asserted.
+
+### Production-signed APK relationship and release freeze
+
+- The separately verified production-signed APK remains SHA-256 `2941cf6cd12c70b4a4b802e2039eff3289cfc1b79e0ff156eadf8dfa7a103b23`, signed with the established production certificate SHA-256 `bf24d400008bf790561b6a20e4724d95cbd312e9dd6a07a38d8872fb83dcc61f`.
+- That signed APK was built from source SHA `80e587ca25e10eb4dc6fa1a069f21a0524533d01`. Subsequent PRs #157 and #158 changed release-acceptance documentation only; the app source/build inputs are unchanged. The current unsigned candidate's byte-for-byte SHA-256 also matches the previously inspected unsigned candidate. This supports the source-equivalence assessment but does not relabel the unsigned APK as signed.
+- Physical-device acceptance remains passed 13/13, including production-signed v1.2 installation over v1.1 without uninstalling and retention of existing data.
+- **Evidence freeze is complete for canonical main SHA `da914b2a6881806866dfe1d34beff0313cc85a9`.** This freeze is an engineering/evidence milestone, not RuStore submission or publication.
+- RuStore Console upload, moderation submission and publication have not occurred. They remain gated until all other pending work is complete, under the maintainer's existing conditional authorization.
