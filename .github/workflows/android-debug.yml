@@ -82,6 +82,34 @@ jobs:
           node scripts/prepare-android-rustore-push.mjs
       - name: Apply MobSF-driven Android security hardening after sync
         run: node scripts/prepare-android-security.mjs
+      - name: Configure resilient Maven Central mirror fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          roots = [Path("android"), Path("node_modules/@capacitor/android")]
+          mirror = 'maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }'
+          patched = []
+          for root in roots:
+              if not root.is_dir():
+                  raise SystemExit(f"Expected Gradle source directory is missing: {root}")
+              for path in root.rglob("*.gradle"):
+                  source = path.read_text(encoding="utf-8")
+                  if "mavenCentral()" not in source or mirror in source:
+                      continue
+                  source = source.replace("mavenCentral()", mirror + "\n        mavenCentral()")
+                  path.write_text(source, encoding="utf-8")
+                  patched.append(str(path))
+          capacitor_build = Path("node_modules/@capacitor/android/capacitor/build.gradle")
+          if not capacitor_build.is_file() or mirror not in capacitor_build.read_text(encoding="utf-8"):
+              raise SystemExit("Capacitor Android buildscript repositories were not patched with the Google Maven mirror")
+          if not patched:
+              raise SystemExit("No Gradle Maven Central declarations required patching")
+          print("Configured Google-hosted Maven Central mirror fallback in:")
+          print("\n".join(patched))
+          PY
       - name: Inspect RuStore Push SDK debug compile dependency
         shell: bash
         run: |
