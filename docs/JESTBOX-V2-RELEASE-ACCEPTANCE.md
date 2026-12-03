@@ -109,3 +109,19 @@ The unsigned APK, checksum, manifest report, APK-bound CycloneDX SBOM and RuStor
 Physical-device acceptance remains pending. A debug-signed build can exercise general app behavior, but it cannot prove production certificate compatibility or RuStore Console-dependent review/update/push behavior. Those checks require a build signed with the registered production identity and the relevant RuStore runtime conditions. Keep production signing behind the protected Environment approval and retain the separate RuStore publication authorization gate.
 
 The GitHub artifact links are available from workflow runs #46537430528 and #46537430926. Their retention windows are temporary; preserve the evidence package before expiry. No RuStore upload or publication is authorized.
+
+
+## Superseding protected production-signing acceptance — 3 December 2026
+
+This section supersedes the earlier historical signing/publication status above.
+
+- Protected workflow [#47004606317](https://github.com/ErTapanJatakia/JestBox/actions/runs/47004606317) completed successfully on `main` source `80e587ca25e10eb4dc6fa1a069f21a0524533d01`; all build, test, signing, SBOM, upload, MobSF scan and cleanup steps succeeded.
+- Signed APK artifact [#15672156224](https://github.com/ErTapanJatakia/JestBox/actions/runs/47004606317/artifacts/15672156224): 16,010,267 bytes; SHA-256 `2941cf6cd12c70b4a4b802e2039eff3289cfc1b79e0ff156eadf8dfa7a103b23`. Independently recomputed APK hash matches the packaged checksum.
+- Identity: `com.jestbox.app`, version 1.2, versionCode 3. APK Signature Scheme v3 verified. Certificate subject `CN=JestBox Android Release, OU=JestBox, O=JestBox`; certificate SHA-256 `bf24d400008bf790561b6a20e4724d95cbd312e9dd6a07a38d8872fb83dcc61f`; RSA 4096-bit. This is the established production identity.
+- This APK hash is identical to the exact APK previously reported as physically accepted 13/13, so no repeat device test is required.
+- Packaged manifest assessment passed; `allowBackup=false`; no sensitive permissions detected by the verifier. RuStore Push messaging service and AndroidX Work exported components are recorded with their required SDK/platform permissions.
+- CycloneDX 1.6 SBOM: 115 release-runtime components, 444 relationships; 14 components lack declared licence metadata. SBOM SHA-256 `1fb5bd4b62a777b9212d56a9d4757ea24edadede0c238e3fbea2cd06b997c556`. The binding records the exact APK hash, SBOM hash, source SHA and package/version. Scope is Gradle `:app` release runtime classpath, not Android platform APIs, Gradle plugins or host runner packages.
+- MobSF exact signed-APK artifact [#15672930103](https://github.com/ErTapanJatakia/JestBox/actions/runs/47004606317/artifacts/15672930103): v4.6.9, score 66, 0 High, 9 Warning, 2 Informational, 0 detected trackers and no network-security findings. Certificate identity matches the established certificate.
+- The nine warnings include exported-component heuristics, hardcoded-value heuristics, raw SQL and weak-RNG patterns in RuStore/VK/Tracer/Capacitor SDK code, external-storage/temp-file patterns, and seven generic hardcoded-secret string matches. Those seven strings are not confirmed credentials; targeted source/SDK provenance triage remains open. Do not blanket-dismiss them or claim a verified secret leak. The two informational findings concern logging and app-directory writes. Positive indicators include certificate pinning and root-detection code.
+- MobSF is static analysis, not dynamic testing or a penetration test. No network-security findings and zero detected trackers are scanner observations, not proof that no runtime data flow exists.
+- Protected signing, checksum/certificate verification and signed evidence generation are complete. Final documentation freeze and RuStore Console upload/moderation/publication remain. No store upload or publication occurred in this workflow.
