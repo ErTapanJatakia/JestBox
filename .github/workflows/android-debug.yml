@@ -99,7 +99,7 @@ jobs:
                   source = path.read_text(encoding="utf-8")
                   if "mavenCentral()" not in source or mirror in source:
                       continue
-                  source = source.replace("mavenCentral()", mirror + "\\n        mavenCentral()")
+                  source = source.replace("mavenCentral()", mirror + "\n        mavenCentral()")
                   path.write_text(source, encoding="utf-8")
                   patched.append(str(path))
           capacitor_build = Path("node_modules/@capacitor/android/capacitor/build.gradle")
@@ -108,7 +108,7 @@ jobs:
           if not patched:
               raise SystemExit("No Gradle Maven Central declarations required patching")
           print("Configured Google-hosted Maven Central mirror fallback in:")
-          print("\\n".join(patched))
+          print("\n".join(patched))
           PY
       - name: Inspect RuStore Push SDK debug compile dependency
         shell: bash
