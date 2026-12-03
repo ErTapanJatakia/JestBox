@@ -301,3 +301,28 @@ This update supersedes earlier historical pending statements in this tracker whe
 4. Publish after RuStore moderation acceptance.
 
 No additional physical-device acceptance is requested by this update. Deferred push-server functionality and optional Tracer reporting remain outside the v2 publication gate as previously documented.
+
+
+## Final post-PR-166 release evidence reconciliation — 3 December 2026, 13:30 IST
+
+This update supersedes the prior post-PR-165 CI snapshot and historical pending statements where they conflict with the evidence below.
+
+- Final main commit: `e1c89c26e136c94d57844b1c40bb2533160f05e7`, following merge of PR #166.
+- Post-merge push workflows: **16/16 successful**, zero failures/cancellations/pending runs. The final-main Android release SBOM validation, Android release candidate, Android debug build, JestBox validation, CodeQL, Gitleaks, Trivy, OSV-Scanner, OpenSSF Scorecard, OWASP ZAP and remaining configured validation/security workflows all passed.
+- Open pull requests: **0**.
+- Final-main SBOM validation run [#47055247066](https://github.com/ErTapanJatakia/JestBox/actions/runs/47055247066) passed every job step, including release assembly, packaged-manifest verification, CycloneDX generation, exact unsigned APK binding, RuStore SDK provenance and evidence uploads.
+- Unsigned SBOM/manifest artifact #15695707922 has digest `sha256:2ec9607a36f102023d7f34a3c9d0f32780248fe80374d00e895c8794002e3b7a`. Its binding records source commit `e1c89c26e136c94d57844b1c40bb2533160f05e7`, package `com.jestbox.app`, version 1.2 / versionCode 3, unsigned APK SHA-256 `ba6638200d906946e5fedf1a08304baa5799ba031f2b4f4e3ca63b1c9145f49d`, SBOM SHA-256 `bd632cde9fe007e0f8fc5c3e26c6cb067717c96d0b909a3124f9c7c838db66b2`, 115 runtime components and 444 relationships. The SBOM hash was independently checked against its binding.
+- Packaged-manifest validation passed: minSdk 29, targetSdk 36, `allowBackup=false`, and no sensitive permissions detected by the verifier. The exported RuStore Push messaging service and AndroidX system components are documented with their expected action/permission boundaries.
+- RuStore SDK provenance artifact #15696560273 has digest `sha256:544ec6e0053da5d334e1367605ab537c5c10e34c608871da314d9b214b3c6ece` and contains POMs, AAR manifest extracts and hashes, merged manifests, dependency tree and runtime dependency evidence. Fourteen SBOM components have no declared licence metadata; this remains an explicit metadata limitation, not an inferred licence or an automatic release blocker.
+- The production-signed v1.2 APK remains separately verified at SHA-256 `1fe42011468259d974a221fb1f897a58ac0d2ee272713645674eb72e3ac55e9f`, signed by the established production certificate and bound to signing source commit `6726353196cc223126faae52a0a1493c4e534291`. The unsigned candidate hash above is not interchangeable with this signed APK hash.
+- Physical-device acceptance remains maintainer-reported **13/13 passed**, including update installation over v1.1 without uninstalling and retention of existing app data. No repeat device acceptance is required.
+- Screenshot library generation and user curation are complete; screenshot curation is not an outstanding task.
+
+### Remaining publication controls
+
+1. Complete the final RuStore Console listing cross-check against the approved listing draft (current Console values, category/age rating, available tags, developer contact, and final text). The repository listing document remains a draft and cannot prove the live Console fields or native-language review.
+2. After that listing check and the release-evidence cross-check are complete, upload the exact production-signed APK and already-curated screenshots to RuStore Console under the existing conditional authorization.
+3. Validate the uploaded package and listing, then submit for moderation.
+4. Publish only after RuStore moderation acceptance.
+
+No RuStore upload, moderation submission or publication has occurred as part of these CI runs. No additional physical-device acceptance is requested. Deferred push-server functionality and optional Tracer reporting remain outside the v2 publication gate.
