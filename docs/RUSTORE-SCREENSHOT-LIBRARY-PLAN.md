@@ -10,13 +10,13 @@
 
 | Device | Russian | Indian-market | Total |
 |---|---:|---:|---:|
-| Phone, portrait 432 × 768 | 5 | 25 | 30 |
-| Tablet, landscape 1280 × 720 | 5 | 25 | 30 |
-| **Total** | **10** | **50** | **60** |
+| Phone, portrait 432 × 768 | 15 | 15 | 30 |
+| Tablet, landscape 1280 × 720 | 15 | 15 | 30 |
+| **Total** | **30** | **30** | **60** |
 
-The matrix intentionally gives India more coverage while preserving a dedicated Russian-language set. Indian-market coverage spans Indian English (`en-IN`), Hindi (`hi-IN`), and Indian Urdu (`ur-IN`). Pakistani Urdu (`ur-PK`) is not counted as an Indian-market locale.
+The matrix is balanced equally between Russian and Indian-market material. Indian-market coverage spans Indian English (`en-IN`), Hindi (`hi-IN`), and Indian Urdu (`ur-IN`). Pakistani Urdu (`ur-PK`) is not counted as an Indian-market locale.
 
-The five primary Russian categories and five representative Indian categories are selected from the live locale-specific category picker. Ten themes are rotated across the captures. Additional Indian captures vary locale, category, and theme to bring each device library to 30.
+For each device, the Russian set captures five real joke categories across three different themes (15 images). The Indian set captures five representative categories in each of the three Indian locales (15 images). All ten production themes are represented in each device library.
 
 ## Capture and quality controls
 
