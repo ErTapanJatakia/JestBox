@@ -44,7 +44,6 @@ jobs:
         with:
           languages: java-kotlin
           build-mode: manual
-          packs: +ertapanjatakia/jestbox-capacitor-models
 
       - name: Initialize CodeQL for interpreted languages
         if: matrix.language != 'java-kotlin'
