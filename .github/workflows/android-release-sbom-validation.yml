@@ -90,31 +90,43 @@ jobs:
           for root in roots:
               if not root.is_dir():
                   raise SystemExit(f"Expected Gradle source directory is missing: {root}")
-              for path in root.rglob("*.gradle"):
-                  source = path.read_text(encoding="utf-8")
-                  if "mavenCentral()" not in source or mirror in source:
-                      continue
-                  source = source.replace("mavenCentral()", mirror + "\n        mavenCentral()")
-                  path.write_text(source, encoding="utf-8")
-                  patched.append(str(path))
+              for pattern in ("*.gradle", "*.gradle.kts"):
+                  for path in root.rglob(pattern):
+                      source = path.read_text(encoding="utf-8")
+                      if mirror in source:
+                          continue
+                      original = source
+                      # Prioritize the Central mirror before Maven Central and the
+                      # Plugin Portal to avoid its Central proxy on rate-limited runs.
+                      source = source.replace("gradlePluginPortal()", mirror + "\\n        gradlePluginPortal()")
+                      source = source.replace("mavenCentral()", mirror + "\\n        mavenCentral()")
+                      if source != original:
+                          path.write_text(source, encoding="utf-8")
+                          patched.append(str(path))
           capacitor_build = Path("node_modules/@capacitor/android/capacitor/build.gradle")
           if not capacitor_build.is_file() or mirror not in capacitor_build.read_text(encoding="utf-8"):
               raise SystemExit("Capacitor Android buildscript repositories were not patched with the Google Maven mirror")
+          settings_file = Path("android/settings.gradle")
+          if not settings_file.is_file():
+              raise SystemExit("Generated Android settings.gradle is missing")
+          settings_source = settings_file.read_text(encoding="utf-8")
+          if "gradlePluginPortal()" in settings_source and settings_source.index(mirror) > settings_source.index("gradlePluginPortal()"):
+              raise SystemExit("Google Maven mirror must precede the Gradle Plugin Portal")
           if not patched:
-              raise SystemExit("No Gradle Maven Central declarations required patching")
-          print("Configured Google-hosted Maven Central mirror fallback in:")
-          print("\n".join(patched))
+              raise SystemExit("No Gradle repository declarations required mirror configuration")
+          print("Configured Google-hosted Maven Central mirror ahead of Maven Central and the Plugin Portal in:")
+          print("\\n".join(patched))
           PY
           cd android
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4 5; do
             if ./gradlew --no-daemon --max-workers=2 assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle-release.log"; then
               break
             else
               status=$?
             fi
-            if grep -q "Received status code 429" "$RUNNER_TEMP/gradle-release.log" && [[ "$attempt" -lt 3 ]]; then
+            if grep -q "Received status code 429" "$RUNNER_TEMP/gradle-release.log" && [[ "$attempt" -lt 5 ]]; then
               echo "Maven Central rate-limited dependency resolution (HTTP 429); retrying after backoff."
-              sleep "$((attempt * 20))"
+              sleep "$((attempt * 30))"
             else
               exit "$status"
             fi
