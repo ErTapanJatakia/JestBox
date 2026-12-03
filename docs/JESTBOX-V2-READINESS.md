@@ -273,3 +273,14 @@ The generation script validates the canonical package ID, exact trusted RuStore 
 **Verification boundary:** source integration and CI checks are pending PR validation. Live update behaviour cannot be confirmed by an unsigned/debug build: RuStore requires the package identity and signing certificate to match the app registered in Console, as well as a moderated app and a current/authorised RuStore client. The Console Push Projects configuration remains unresolved and may also affect App Update readiness. No production signing, upload, moderation submission, or publication is part of this implementation.
 
 The official guide documents that a downloaded FLEXIBLE update is completed through `completeUpdate(AppUpdateOptions...FLEXIBLE)`; the SDK does not require an app-controlled silent or forced update path. See https://www.rustore.ru/help/en/sdk/updates/kotlin-java/10-5-2.
+
+
+## Superseding v2 release readiness — protected signing completed, 3 December 2026
+
+Canonical source: `80e587ca25e10eb4dc6fa1a069f21a0524533d01`. PR #156 is merged. The protected signing workflow [#47004606317](https://github.com/ErTapanJatakia/JestBox/actions/runs/47004606317) completed successfully on that exact source.
+
+Production-signed APK: artifact [#15672156224](https://github.com/ErTapanJatakia/JestBox/actions/runs/47004606317/artifacts/15672156224); 16,010,267 bytes; SHA-256 `2941cf6cd12c70b4a4b802e2039eff3289cfc1b79e0ff156eadf8dfa7a103b23`; package `com.jestbox.app`, version 1.2 (3). APK Signature Scheme v3 verified. Established certificate SHA-256 `bf24d400008bf790561b6a20e4724d95cbd312e9dd6a07a38d8872fb83dcc61f`, RSA 4096-bit. The APK hash matches the exact previously physically accepted candidate (13/13).
+
+Manifest assessment passed. CycloneDX 1.6 runtime SBOM contains 115 components and 444 relationships; 14 components have no declared licence metadata. Exact APK/SBOM binding is retained with the signed artifact. MobSF report [#15672930103](https://github.com/ErTapanJatakia/JestBox/actions/runs/47004606317/artifacts/15672930103): score 66, 0 High, 9 Warning, 2 Informational, 0 detected trackers, no network-security findings. Generic hardcoded-secret strings and third-party SDK/Capacitor pattern warnings remain visible for targeted triage; they are not confirmed credentials or demonstrated exploitable vulnerabilities.
+
+**Current decision:** canonical CI, release candidate, manifest, runtime SBOM, dependency scan, protected production signing, certificate/checksum verification and physical-device acceptance are complete. Final evidence freeze and RuStore Console upload/moderation/publication remain. Push server-side sender and Tracer Crash/ANR remain deferred optional scope, not v2 publication blockers unless product scope is changed. No RuStore upload or publication has occurred.
