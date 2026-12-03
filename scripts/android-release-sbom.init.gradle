@@ -5,6 +5,7 @@ import org.cyclonedx.model.Component
 // This init script deliberately avoids changing the generated Capacitor/Gradle project.
 initscript {
     repositories {
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
         gradlePluginPortal()
     }
     dependencies {
