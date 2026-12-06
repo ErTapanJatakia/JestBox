@@ -11,13 +11,13 @@
     "test": "node --test"
   },
   "devDependencies": {
-    "@capacitor/android": "8.6.3",
-    "@capacitor/cli": "8.6.3",
-    "@capacitor/core": "8.6.3",
+    "@capacitor/android": "9.0.0",
+    "@capacitor/cli": "9.0.0",
+    "@capacitor/core": "9.0.0",
     "esbuild": "0.28.2"
   },
   "dependencies": {
-    "@capacitor/share": "8.0.3"
+    "@capacitor/share": "9.0.2"
   },
   "type": "module",
   "overrides": {
